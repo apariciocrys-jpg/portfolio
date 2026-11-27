@@ -58,6 +58,7 @@ const homeHref = getRelativeLocaleUrl(lang);
 				<input class="theme-checkbox" type="checkbox" id="theme-toggle" />
 				<nav class="site-nav" aria-label={lang === 'es' ? 'Navegación principal' : 'Main navigation'}>
 					<a href={`${homeHref}#projects`}>{t('navProjects')}</a>
+					<a href={`${homeHref}#certifications`}>{t('navCertifications')}</a>
 					<a href={`${homeHref}#about`}>{t('navAbout')}</a>
 					<a href={`${homeHref}#contact`}>{t('navContact')}</a>
 					<a
@@ -79,6 +80,17 @@ const homeHref = getRelativeLocaleUrl(lang);
 			<main id="main-content">
 				<slot />
 			</main>
+			<dialog class="demo-dialog" data-demo-dialog aria-labelledby="demo-dialog-title">
+				<div class="demo-dialog-content">
+					<div class="demo-dialog-heading">
+						<h2 id="demo-dialog-title" data-demo-title>{t('videoLabel')}</h2>
+						<button class="demo-dialog-close" type="button" data-demo-close aria-label={t('closeVideo')}>×</button>
+					</div>
+					<video data-demo-player controls preload="metadata" playsinline>
+						{t('videoUnsupported')}
+					</video>
+				</div>
+			</dialog>
 			<footer class="site-footer">
 				<a class="footer-mark" href={homeHref}>CA<span>.</span></a>
 				<p>{t('footerNote')}</p>
@@ -113,16 +125,53 @@ const homeHref = getRelativeLocaleUrl(lang);
 				}
 			});
 
-			const carousel = document.getElementById('project-carousel');
 			document.querySelectorAll('[data-carousel-scroll]').forEach((button) => {
 				button.addEventListener('click', () => {
+					const carousel = document.getElementById(button.getAttribute('aria-controls') ?? '');
 					if (!carousel) return;
 					const direction = Number(button.getAttribute('data-carousel-scroll'));
 					carousel.scrollBy({
 						left: direction * carousel.clientWidth * 0.8,
-						behavior: 'smooth',
+						behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
 					});
 				});
+			});
+
+			const revealTargets = Array.from(document.querySelectorAll('.reveal-on-scroll'));
+			if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+				revealTargets.forEach((element) => element.classList.add('is-visible'));
+			} else {
+				const revealObserver = new IntersectionObserver((entries) => {
+					for (const entry of entries) {
+						entry.target.classList.toggle('is-visible', entry.isIntersecting);
+						entry.target.classList.toggle('is-hidden', !entry.isIntersecting);
+					}
+				}, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+				revealTargets.forEach((element) => revealObserver.observe(element));
+			}
+
+			const demoDialog = document.querySelector('[data-demo-dialog]');
+			const demoPlayer = demoDialog?.querySelector('[data-demo-player]');
+			const demoTitle = demoDialog?.querySelector('[data-demo-title]');
+			document.querySelectorAll('[data-demo-open]').forEach((button) => {
+				button.addEventListener('click', () => {
+					const videoUrl = button.dataset.videoUrl;
+					if (!demoDialog || !demoPlayer || !demoTitle || !videoUrl) return;
+					demoTitle.textContent = button.dataset.videoTitle ?? '';
+					demoPlayer.src = videoUrl;
+					demoPlayer.poster = button.dataset.videoPoster ?? '';
+					demoDialog.showModal();
+				});
+			});
+			document.querySelector('[data-demo-close]')?.addEventListener('click', () => demoDialog?.close());
+			demoDialog?.addEventListener('click', (event) => {
+				if (event.target === demoDialog) demoDialog.close();
+			});
+			demoDialog?.addEventListener('close', () => {
+				demoPlayer?.pause();
+				demoPlayer?.removeAttribute('src');
+				demoPlayer?.removeAttribute('poster');
+				demoPlayer?.load();
 			});
 		</script>
 	</body>

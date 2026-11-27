@@ -1,0 +1,88 @@
+---
+import type { ProjectRow } from '../../lib/supabase/database.types';
+import MediaField from './MediaField.astro';
+
+interface Props {
+	project: ProjectRow | null;
+}
+
+const { project } = Astro.props;
+const projectImages = project?.image_urls ?? (project?.cover_image_url ? [project.cover_image_url] : []);
+const coverImage = project?.cover_image_url ?? '';
+---
+
+<form class="admin-form" data-record-form data-resource="projects" data-record-id={project?.id}>
+	{project && <input type="hidden" name="id" value={project.id} />}
+	<div class="admin-field-grid">
+		<label>Slug<input name="slug" required value={project?.slug ?? ''} placeholder="project-slug" /></label>
+		<label>Display order<input name="display_order" type="number" step="1" required value={project?.display_order ?? 0} /></label>
+		<label>Title — English<input name="title_en" required value={project?.title_en ?? ''} /></label>
+		<label>Title — Spanish<input name="title_es" required value={project?.title_es ?? ''} /></label>
+		<label class="admin-field-full">Summary — English<textarea name="summary_en" rows="2" required>{project?.summary_en ?? ''}</textarea></label>
+		<label class="admin-field-full">Summary — Spanish<textarea name="summary_es" rows="2" required>{project?.summary_es ?? ''}</textarea></label>
+		<label class="admin-field-full">Description — English <span class="admin-help">(separate paragraphs with blank lines; use ## for section headings)</span><textarea name="description_en" rows="6">{project?.description_en ?? ''}</textarea></label>
+		<label class="admin-field-full">Description — Spanish <span class="admin-help">(separate paragraphs with blank lines; use ## for section headings)</span><textarea name="description_es" rows="6">{project?.description_es ?? ''}</textarea></label>
+		<label class="admin-field-full">Tags <span class="admin-help">(comma-separated)</span><input name="tags" value={project?.tags.join(', ') ?? ''} /></label>
+		<label>Live demo URL<input name="live_url" type="url" value={project?.live_url ?? ''} /></label>
+		<label>Repository URL<input name="repo_url" type="url" value={project?.repo_url ?? ''} /></label>
+		<label class="admin-checkbox">
+			<input name="featured" type="checkbox" checked={project?.featured ?? false} />
+			<span>Featured <span class="admin-help">(included in the featured count on the public homepage)</span></span>
+		</label>
+		<label class="admin-checkbox"><input name="is_visible" type="checkbox" checked={project?.is_visible ?? true} /> Show on public site</label>
+	</div>
+
+	<div class="admin-field-grid admin-media-grid">
+		<div class="admin-media-field admin-field-full">
+			<label for={`upload-project-images-${project?.id ?? 'new-project'}`}>Project images <span class="admin-help">(up to 10, max 10 MB each; choose one as the cover)</span></label>
+			<input
+				id={`upload-project-images-${project?.id ?? 'new-project'}`}
+				type="file"
+				accept="image/jpeg,image/png,image/webp,image/avif"
+				multiple
+				data-project-images
+				data-storage-bucket="portfolio-images"
+			/>
+			<input type="hidden" name="image_urls" value={JSON.stringify(projectImages)} data-project-images-value data-original-urls={JSON.stringify(projectImages)} />
+			<input type="hidden" name="cover_image_url" value={coverImage} data-project-cover />
+			<div class="admin-project-image-list" data-project-image-list>
+				{projectImages.map((url, index) => (
+					<div class="admin-project-image" data-project-image-row data-image-url={url}>
+						<img src={url} alt={`Project image ${index + 1}`} loading="lazy" />
+						<label><input type="radio" name={`cover-image-${project?.id ?? 'new-project'}`} value={url} checked={url === coverImage} data-project-cover-choice /> Cover</label>
+						<button class="admin-button admin-button-muted" type="button" data-remove-project-image>Remove image</button>
+					</div>
+				))}
+			</div>
+			<p class="admin-help" data-project-image-message>Existing images stay unless removed. Newly selected images are added to the gallery.</p>
+		</div>
+		<MediaField
+			label="Demo video"
+			field="video_url"
+			bucket="portfolio-videos"
+			accept="video/mp4,video/webm,video/quicktime"
+			value={project?.video_url ?? ''}
+			kind="video"
+			idSuffix={project?.id ?? 'new-project'}
+			uploadLimit="100 MB"
+		/>
+		<MediaField
+			label="Case-study PDF"
+			field="pdf_url"
+			bucket="portfolio-pdfs"
+			accept="application/pdf"
+			value={project?.pdf_url ?? ''}
+			kind="pdf"
+			idSuffix={project?.id ?? 'new-project'}
+			uploadLimit="20 MB"
+		/>
+	</div>
+
+	<div class="admin-form-footer">
+		<p class="admin-form-message" aria-live="polite"></p>
+		<div class="admin-form-actions">
+			{project && <button class="admin-button admin-button-danger" type="button" data-delete-record>Delete project</button>}
+			<button class="admin-button admin-button-primary" type="submit">{project ? 'Save project' : 'Create project'}</button>
+		</div>
+	</div>
+</form>

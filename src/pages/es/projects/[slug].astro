@@ -1,19 +1,42 @@
 ---
-import { getCollection, render } from 'astro:content';
-import ProjectDetail from '../../../components/ProjectDetail.astro';
+export const prerender = false;
 
-export async function getStaticPaths() {
-	const projects = await getCollection('projects', ({ id }) => id.startsWith('es/'));
-	return projects.map((project) => ({
-		params: { slug: project.id.replace(/^es\//, '').replace(/\.md$/, '').split('/').pop() },
-		props: { project },
-	}));
+import BaseLayout from '../../../components/BaseLayout.astro';
+import ProjectDetail from '../../../components/ProjectDetail.astro';
+import { useTranslations } from '../../../i18n/ui';
+import type { ProjectRow } from '../../../lib/supabase/database.types';
+
+const slug = Astro.params.slug;
+const { data: project, error } = slug
+	? await Astro.locals.supabase.from('projects').select('*').eq('slug', slug).eq('is_visible', true).maybeSingle()
+	: { data: null, error: null };
+
+if (error) throw new Error(`Could not load project: ${error.message}`);
+if (!project) Astro.response.status = 404;
+
+let previousProject: Pick<ProjectRow, 'slug' | 'title_en' | 'title_es'> | null = null;
+let nextProject: Pick<ProjectRow, 'slug' | 'title_en' | 'title_es'> | null = null;
+if (project) {
+	const { data: orderedProjects, error: navigationError } = await Astro.locals.supabase
+		.from('projects')
+		.select('slug, title_en, title_es')
+		.eq('is_visible', true)
+		.order('display_order', { ascending: true })
+		.order('created_at', { ascending: true });
+	if (navigationError) throw new Error(`Could not load project navigation: ${navigationError.message}`);
+
+	const currentIndex = orderedProjects.findIndex((item) => item.slug === project.slug);
+	previousProject = orderedProjects[currentIndex - 1] ?? null;
+	nextProject = orderedProjects[currentIndex + 1] ?? null;
 }
 
-const { project } = Astro.props;
-const { Content } = await render(project);
+const t = useTranslations('es');
 ---
 
-<ProjectDetail lang="es" project={project}>
-	<Content />
-</ProjectDetail>
+{project ? (
+	<ProjectDetail lang="es" project={project} previousProject={previousProject} nextProject={nextProject} />
+) : (
+	<BaseLayout lang="es" title="Proyecto no encontrado" description={t('projectNotFound')}>
+		<section class="section-wrap project-detail"><h1>{t('projectNotFound')}</h1></section>
+	</BaseLayout>
+)}

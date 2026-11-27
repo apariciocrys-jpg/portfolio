@@ -1,0 +1,111 @@
+import type { APIRoute } from 'astro';
+import { nullableUrl, readJsonObject, requireAdminSession, requiredInteger, requiredText, storageUrl, storageUrlArray } from '../../../lib/supabase/admin';
+import type { ProjectRow } from '../../../lib/supabase/database.types';
+
+export const prerender = false;
+
+export const POST: APIRoute = async ({ locals, request }) => {
+	const session = await requireAdminSession(locals.supabase);
+	if (!session.authenticated) return session.response;
+
+	const body = await readJsonObject(request);
+	const payload = body && toProjectPayload(body);
+	if (!payload) return Response.json({ error: 'Project fields are invalid or incomplete.' }, { status: 400 });
+
+	const { data, error } = await locals.supabase.from('projects').insert(payload).select('*').single();
+	if (error) return Response.json({ error: `Could not create project: ${error.message}` }, { status: 400 });
+	return Response.json({ data });
+};
+
+export const PATCH: APIRoute = async ({ locals, request }) => {
+	const session = await requireAdminSession(locals.supabase);
+	if (!session.authenticated) return session.response;
+
+	const body = await readJsonObject(request);
+	const id = body && requiredText(body.id);
+	const payload = body && toProjectPayload(body);
+	if (!id || !payload) return Response.json({ error: 'Project ID or fields are invalid.' }, { status: 400 });
+
+	const { data, error } = await locals.supabase.from('projects').update(payload).eq('id', id).select('*').maybeSingle();
+	if (error) return Response.json({ error: `Could not update project: ${error.message}` }, { status: 400 });
+	if (!data) return Response.json({ error: 'Project not found.' }, { status: 404 });
+	return Response.json({ data });
+};
+
+export const DELETE: APIRoute = async ({ locals, request }) => {
+	const session = await requireAdminSession(locals.supabase);
+	if (!session.authenticated) return session.response;
+
+	const body = await readJsonObject(request);
+	const id = body && requiredText(body.id);
+	if (!id) return Response.json({ error: 'A project ID is required.' }, { status: 400 });
+
+	const { data, error } = await locals.supabase.from('projects').delete().eq('id', id).select('id').maybeSingle();
+	if (error) return Response.json({ error: `Could not delete project: ${error.message}` }, { status: 400 });
+	if (!data) return Response.json({ error: 'Project not found.' }, { status: 404 });
+	return Response.json({ data });
+};
+
+function toProjectPayload(body: Record<string, unknown>): Omit<ProjectRow, 'id' | 'created_at' | 'updated_at'> | null {
+	const slug = requiredText(body.slug);
+	const titleEn = requiredText(body.title_en);
+	const titleEs = requiredText(body.title_es);
+	const summaryEn = requiredText(body.summary_en);
+	const summaryEs = requiredText(body.summary_es);
+	const descriptionEn = requiredText(body.description_en);
+	const descriptionEs = requiredText(body.description_es);
+	const imageUrls = storageUrlArray(body.image_urls, 'portfolio-images', 10);
+	const coverUrl = storageUrl(body.cover_image_url, 'portfolio-images');
+	const videoUrl = storageUrl(body.video_url, 'portfolio-videos');
+	const pdfUrl = storageUrl(body.pdf_url, 'portfolio-pdfs');
+	const repoUrl = nullableUrl(body.repo_url);
+	const liveUrl = nullableUrl(body.live_url);
+	const displayOrder = requiredInteger(body.display_order);
+	const tags = body.tags;
+
+	if (
+		!slug ||
+		!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ||
+		!titleEn ||
+		!titleEs ||
+		!summaryEn ||
+		!summaryEs ||
+		descriptionEn === undefined ||
+		descriptionEs === undefined ||
+		imageUrls === undefined ||
+		coverUrl === undefined ||
+		(imageUrls.length > 0 && (!coverUrl || !imageUrls.includes(coverUrl))) ||
+		(imageUrls.length === 0 && coverUrl !== null) ||
+		videoUrl === undefined ||
+		pdfUrl === undefined ||
+		repoUrl === undefined ||
+		liveUrl === undefined ||
+		typeof body.featured !== 'boolean' ||
+		displayOrder === undefined ||
+		!Array.isArray(tags) ||
+		!tags.every((tag) => typeof tag === 'string') ||
+		typeof body.is_visible !== 'boolean'
+	) {
+		return null;
+	}
+
+	return {
+		slug,
+		title_en: titleEn,
+		title_es: titleEs,
+		summary_en: summaryEn,
+		summary_es: summaryEs,
+		description_en: descriptionEn,
+		description_es: descriptionEs,
+		tags: tags.map((tag) => tag.trim()).filter(Boolean),
+		image_urls: imageUrls,
+		cover_image_url: coverUrl ?? '',
+		video_url: videoUrl,
+		pdf_url: pdfUrl,
+		repo_url: repoUrl,
+		live_url: liveUrl,
+		featured: body.featured,
+		is_visible: body.is_visible,
+		display_order: displayOrder,
+	};
+}

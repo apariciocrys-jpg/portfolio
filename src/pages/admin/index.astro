@@ -1,0 +1,655 @@
+---
+export const prerender = false;
+
+import { isAuthSessionMissingError } from '@supabase/supabase-js';
+import '../../styles/global.css';
+import '../../styles/admin.css';
+import ProfileEditor from '../../components/admin/ProfileEditor.astro';
+import ProjectEditor from '../../components/admin/ProjectEditor.astro';
+import CertificationEditor from '../../components/admin/CertificationEditor.astro';
+import type { CertificationRow, ProfileRow, ProjectRow } from '../../lib/supabase/database.types';
+
+const supabase = Astro.locals.supabase;
+const { data: authData, error: authError } = await supabase.auth.getUser();
+if (authError && !isAuthSessionMissingError(authError)) {
+	throw new Error(`Could not verify admin session: ${authError.message}`);
+}
+
+const user = authError ? null : authData.user;
+let profile: ProfileRow | null = null;
+let projects: ProjectRow[] = [];
+let certifications: CertificationRow[] = [];
+
+if (user) {
+	const [profileResult, projectsResult, certificationsResult] = await Promise.all([
+		supabase.from('profile').select('*').eq('id', 1).maybeSingle(),
+		supabase.from('projects').select('*').order('display_order', { ascending: true }),
+		supabase.from('certifications').select('*').order('display_order', { ascending: true }),
+	]);
+
+	if (profileResult.error) throw new Error(`Could not load profile: ${profileResult.error.message}`);
+	if (projectsResult.error) throw new Error(`Could not load projects: ${projectsResult.error.message}`);
+	if (certificationsResult.error) throw new Error(`Could not load certifications: ${certificationsResult.error.message}`);
+
+	profile = profileResult.data;
+	projects = projectsResult.data;
+	certifications = certificationsResult.data;
+}
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="robots" content="noindex, nofollow" />
+		<meta name="theme-color" content="#fdfcdc" />
+		<script is:inline>
+			const savedAdminTheme = localStorage.getItem('portfolio-theme');
+			document.documentElement.dataset.theme = savedAdminTheme === 'dark' ? 'dark' : 'light';
+		</script>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap"
+			rel="stylesheet"
+		/>
+		<title>{user ? 'Portfolio manager' : 'Sign in'}</title>
+	</head>
+	<body>
+		<main
+			class="admin-shell"
+			data-supabase-url={import.meta.env.SUPABASE_URL}
+			data-supabase-publishable-key={import.meta.env.SUPABASE_PUBLISHABLE_KEY}
+		>
+			{user ? (
+				<>
+					<header class="admin-header">
+						<a class="admin-brand" href="/admin">Portfolio manager<span>.</span></a>
+						<div class="admin-session">
+							<span>{user.email}</span>
+							<button class="admin-button admin-button-muted" type="button" data-admin-theme-toggle>Dark mode</button>
+							<button class="admin-button admin-button-muted" type="button" data-sign-out>Sign out</button>
+							<p class="admin-form-message" data-admin-status aria-live="polite"></p>
+						</div>
+					</header>
+					<div class="admin-intro">
+						<p class="admin-kicker">Private workspace</p>
+						<h1>Manage your portfolio</h1>
+						<p>Changes are published immediately to the English and Spanish portfolio.</p>
+					</div>
+
+					<details class="admin-section" open>
+						<summary>About / Profile</summary>
+						<ProfileEditor profile={profile} />
+					</details>
+
+					<details class="admin-section" open>
+						<summary>Projects <span class="admin-count">{projects.length}</span></summary>
+						<div class="admin-record-list">
+							{projects.map((project) => (
+								<details class="admin-record">
+									<summary>{project.title_en}</summary>
+									<ProjectEditor project={project} />
+								</details>
+							))}
+							<details class="admin-record admin-new-record">
+								<summary>Create a project</summary>
+								<ProjectEditor project={null} />
+							</details>
+						</div>
+					</details>
+
+					<details class="admin-section" open>
+						<summary>Certifications <span class="admin-count">{certifications.length}</span></summary>
+						<div class="admin-record-list">
+							{certifications.map((certification) => (
+								<details class="admin-record">
+									<summary>{certification.title_en} — {certification.issuer}</summary>
+									<CertificationEditor certification={certification} />
+								</details>
+							))}
+							<details class="admin-record admin-new-record">
+								<summary>Add a certification</summary>
+								<CertificationEditor certification={null} />
+							</details>
+						</div>
+					</details>
+				</>
+			) : (
+				<section class="admin-login-card" aria-labelledby="login-title">
+					<div class="admin-login-top">
+						<a class="admin-brand" href="/">CA<span>.</span></a>
+						<button class="admin-button admin-button-muted" type="button" data-admin-theme-toggle>Dark mode</button>
+					</div>
+					<p class="admin-kicker">Private workspace</p>
+					<h1 id="login-title">Sign in</h1>
+					<p>Use the account created for this portfolio.</p>
+					<form class="admin-login-form" data-login-form>
+						<label>Email<input name="email" type="email" autocomplete="username" required /></label>
+						<label>Password<input name="password" type="password" autocomplete="current-password" required /></label>
+						<p class="admin-form-message" aria-live="polite"></p>
+						<button class="admin-button admin-button-primary" type="submit">Sign in</button>
+					</form>
+				</section>
+			)}
+		</main>
+
+		<script>
+			import { createBrowserClient } from '@supabase/ssr';
+
+			const adminShell = document.querySelector<HTMLElement>('.admin-shell');
+			const supabaseUrl = adminShell?.dataset.supabaseUrl;
+			const supabaseAnonKey = adminShell?.dataset.supabasePublishableKey;
+
+			if (!supabaseUrl || !supabaseAnonKey) {
+				throw new Error('Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY before using the admin portal.');
+			}
+
+			const supabase = createBrowserClient(supabaseUrl, supabaseAnonKey);
+
+			const themeRoot = document.documentElement;
+			const themeButtons = document.querySelectorAll<HTMLButtonElement>('[data-admin-theme-toggle]');
+			const syncThemeButtons = () => {
+				const isDark = themeRoot.dataset.theme === 'dark';
+				themeButtons.forEach((button) => {
+					button.textContent = isDark ? 'Light mode' : 'Dark mode';
+					button.setAttribute('aria-pressed', String(isDark));
+				});
+			};
+			syncThemeButtons();
+			themeButtons.forEach((button) => {
+				button.addEventListener('click', () => {
+					const theme = themeRoot.dataset.theme === 'dark' ? 'light' : 'dark';
+					themeRoot.dataset.theme = theme;
+					localStorage.setItem('portfolio-theme', theme);
+					document.querySelector('meta[name="theme-color"]')?.setAttribute(
+						'content',
+						theme === 'dark' ? '#10252b' : '#fdfcdc',
+					);
+					syncThemeButtons();
+				});
+			});
+
+			const loginForm = document.querySelector<HTMLFormElement>('[data-login-form]');
+			loginForm?.addEventListener('submit', async (event) => {
+				event.preventDefault();
+				const message = loginForm.querySelector<HTMLElement>('.admin-form-message');
+				const formData = new FormData(loginForm);
+				const email = String(formData.get('email') ?? '');
+				const password = String(formData.get('password') ?? '');
+				const button = loginForm.querySelector<HTMLButtonElement>('button[type="submit"]');
+				if (button) button.disabled = true;
+
+				try {
+					const { error } = await supabase.auth.signInWithPassword({ email, password });
+					if (error) throw error;
+					window.location.reload();
+				} catch (error) {
+					if (message) message.textContent = error instanceof Error ? error.message : 'Sign in failed.';
+					if (button) button.disabled = false;
+				}
+			});
+
+			document.querySelector<HTMLButtonElement>('[data-sign-out]')?.addEventListener('click', async () => {
+				const message = document.querySelector<HTMLElement>('[data-admin-status]');
+				try {
+					const { error } = await supabase.auth.signOut();
+					if (error) throw error;
+					window.location.assign('/admin');
+				} catch (error) {
+					if (message) message.textContent = error instanceof Error ? error.message : 'Sign out failed.';
+				}
+			});
+
+			const pendingProjectImages = new WeakMap<HTMLFormElement, File[]>();
+			document.querySelectorAll<HTMLFormElement>('[data-record-form]').forEach((form) => {
+				const projectImageInput = form.querySelector<HTMLInputElement>('[data-project-images]');
+				if (projectImageInput) setupProjectImages(form, projectImageInput);
+
+				form.querySelectorAll<HTMLInputElement>('input[type="file"][data-storage-field]').forEach((input) => {
+					input.addEventListener('change', () => showLocalPreview(form, input));
+				});
+
+				form.querySelectorAll<HTMLButtonElement>('[data-remove-storage]').forEach((button) => {
+					button.addEventListener('click', () => removeMediaFromForm(form, button));
+				});
+
+				form.querySelectorAll<HTMLButtonElement>('[data-remove-social]').forEach((button) => {
+					button.addEventListener('click', () => button.closest('[data-social-row]')?.remove());
+				});
+
+				form.querySelector<HTMLButtonElement>('[data-add-social]')?.addEventListener('click', () => {
+					const list = form.querySelector<HTMLElement>('[data-social-list]');
+					if (!list) return;
+					const row = document.createElement('div');
+					row.className = 'admin-social-row';
+					row.setAttribute('data-social-row', '');
+					row.innerHTML = '<label>Label<input data-social-label placeholder="GitHub"></label><label>URL<input data-social-url type="url" placeholder="https://github.com/username"></label><button class="admin-button admin-button-muted" type="button" data-remove-social aria-label="Remove social link">Remove</button>';
+					row.querySelector<HTMLButtonElement>('[data-remove-social]')?.addEventListener('click', () => row.remove());
+					list.append(row);
+				});
+
+				form.addEventListener('submit', async (event) => {
+					event.preventDefault();
+					await saveRecord(form);
+				});
+
+				form.querySelector<HTMLButtonElement>('[data-delete-record]')?.addEventListener('click', async () => {
+					await deleteRecord(form);
+				});
+			});
+
+			function showLocalPreview(form: HTMLFormElement, input: HTMLInputElement) {
+				const file = input.files?.[0];
+				const field = input.dataset.storageField;
+				if (!file || !field) return;
+				const preview = form.querySelector<HTMLElement>(`[data-preview-for="${field}"]`);
+				if (!preview) return;
+
+				preview.replaceChildren();
+				const objectUrl = URL.createObjectURL(file);
+				const element = file.type.startsWith('image/')
+					? document.createElement('img')
+					: file.type.startsWith('video/')
+						? document.createElement('video')
+						: document.createElement('a');
+
+				if (element instanceof HTMLImageElement) {
+					element.alt = `Preview of ${file.name}`;
+					element.loading = 'lazy';
+				} else if (element instanceof HTMLVideoElement) {
+					element.controls = true;
+					element.preload = 'metadata';
+					element.playsInline = true;
+				} else if (element instanceof HTMLAnchorElement) {
+					element.textContent = file.name;
+					element.href = objectUrl;
+					element.target = '_blank';
+					element.rel = 'noopener noreferrer';
+				}
+
+				if (!(element instanceof HTMLAnchorElement)) element.src = objectUrl;
+				preview.append(element);
+			}
+
+			function readProjectImageUrls(form: HTMLFormElement): string[] {
+				const input = form.querySelector<HTMLInputElement>('[data-project-images-value]');
+				if (!input) return [];
+				const value: unknown = JSON.parse(input.value || '[]');
+				if (!isStringArray(value)) {
+					throw new Error('The project image list is invalid.');
+				}
+				return value;
+			}
+
+			function isStringArray(value: unknown): value is string[] {
+				return Array.isArray(value) && value.every((item) => typeof item === 'string');
+			}
+
+			function writeProjectImageUrls(form: HTMLFormElement, urls: string[]) {
+				const input = form.querySelector<HTMLInputElement>('[data-project-images-value]');
+				if (input) input.value = JSON.stringify(urls);
+			}
+
+			function syncProjectCoverChoice(form: HTMLFormElement) {
+				const coverInput = form.querySelector<HTMLInputElement>('[data-project-cover]');
+				const radios = Array.from(form.querySelectorAll<HTMLInputElement>('[data-project-cover-choice]'));
+				if (!coverInput) return;
+				const selected = radios.find((radio) => radio.value === coverInput.value) ?? radios[0];
+				radios.forEach((radio) => { radio.checked = radio === selected; });
+				coverInput.value = selected?.value ?? '';
+			}
+
+			function bindProjectImageRow(form: HTMLFormElement, row: HTMLElement) {
+				row.querySelector<HTMLInputElement>('[data-project-cover-choice]')?.addEventListener('change', (event) => {
+					const radio = event.currentTarget as HTMLInputElement;
+					const coverInput = form.querySelector<HTMLInputElement>('[data-project-cover]');
+					if (coverInput) coverInput.value = radio.value;
+				});
+				row.querySelector<HTMLButtonElement>('[data-remove-project-image]')?.addEventListener('click', (event) => {
+					const button = event.currentTarget as HTMLButtonElement;
+					const imageRow = button.closest<HTMLElement>('[data-project-image-row]');
+					if (!imageRow) return;
+					const pendingIndex = imageRow.dataset.pendingProjectImage;
+					if (pendingIndex !== undefined) {
+						const files = pendingProjectImages.get(form) ?? [];
+						const previewUrl = imageRow.dataset.previewUrl;
+						if (previewUrl) URL.revokeObjectURL(previewUrl);
+						files.splice(Number(pendingIndex), 1);
+						pendingProjectImages.set(form, files);
+						const input = form.querySelector<HTMLInputElement>('[data-project-images]');
+						if (input) {
+							const transfer = new DataTransfer();
+							files.forEach((file) => transfer.items.add(file));
+							input.files = transfer.files;
+						}
+						renderPendingProjectImages(form);
+					} else {
+						const url = imageRow.dataset.imageUrl;
+						if (url) writeProjectImageUrls(form, readProjectImageUrls(form).filter((imageUrl) => imageUrl !== url));
+						imageRow.remove();
+					}
+					syncProjectCoverChoice(form);
+				});
+			}
+
+			function renderPendingProjectImages(form: HTMLFormElement) {
+				const list = form.querySelector<HTMLElement>('[data-project-image-list]');
+				const files = pendingProjectImages.get(form) ?? [];
+				if (!list) return;
+				list.querySelectorAll<HTMLElement>('[data-pending-project-image]').forEach((row) => {
+					if (row.dataset.previewUrl) URL.revokeObjectURL(row.dataset.previewUrl);
+					row.remove();
+				});
+				files.forEach((file, index) => {
+					const value = `pending:${index}`;
+					const previewUrl = URL.createObjectURL(file);
+					const row = document.createElement('div');
+					row.className = 'admin-project-image';
+					row.dataset.projectImageRow = '';
+					row.dataset.pendingProjectImage = String(index);
+					row.dataset.previewUrl = previewUrl;
+					const image = document.createElement('img');
+					image.src = previewUrl;
+					image.alt = `Preview of ${file.name}`;
+					const label = document.createElement('label');
+					const radio = document.createElement('input');
+					radio.type = 'radio';
+					radio.name = `project-cover-${form.dataset.recordId ?? 'new'}`;
+					radio.value = value;
+					radio.dataset.projectCoverChoice = '';
+					label.append(radio, ' Cover');
+					const remove = document.createElement('button');
+					remove.type = 'button';
+					remove.className = 'admin-button admin-button-muted';
+					remove.dataset.removeProjectImage = '';
+					remove.textContent = 'Remove image';
+					row.append(image, label, remove);
+					list.append(row);
+					bindProjectImageRow(form, row);
+				});
+				syncProjectCoverChoice(form);
+			}
+
+			function setupProjectImages(form: HTMLFormElement, input: HTMLInputElement) {
+				form.querySelectorAll<HTMLElement>('[data-project-image-row]').forEach((row) => bindProjectImageRow(form, row));
+				form.querySelectorAll<HTMLInputElement>('[data-project-cover-choice]').forEach((radio) => {
+					radio.addEventListener('change', () => {
+						const coverInput = form.querySelector<HTMLInputElement>('[data-project-cover]');
+						if (coverInput) coverInput.value = radio.value;
+					});
+				});
+				syncProjectCoverChoice(form);
+				input.addEventListener('change', () => {
+					const files = Array.from(input.files ?? []);
+					const imageUrls = readProjectImageUrls(form);
+					const message = form.querySelector<HTMLElement>('[data-project-image-message]');
+					if (imageUrls.length + files.length > 10) {
+						if (message) message.textContent = `A project can have up to 10 images. ${10 - imageUrls.length} slot(s) remain.`;
+						input.value = '';
+						return;
+					}
+					pendingProjectImages.set(form, files);
+					renderPendingProjectImages(form);
+					if (message) message.textContent = `${imageUrls.length + files.length} of 10 image slots selected.`;
+				});
+			}
+
+			function removeMediaFromForm(form: HTMLFormElement, button: HTMLButtonElement) {
+				const field = button.dataset.removeStorage;
+				if (!field) return;
+				const valueInput = form.querySelector<HTMLInputElement>(`input[type="hidden"][name="${field}"]`);
+				if (valueInput) valueInput.value = '';
+				const fileInput = form.querySelector<HTMLInputElement>(`input[type="file"][data-storage-field="${field}"]`);
+				if (fileInput) fileInput.value = '';
+				const preview = form.querySelector<HTMLElement>(`[data-preview-for="${field}"]`);
+				if (preview) preview.textContent = 'File will be removed when you save.';
+				button.disabled = true;
+			}
+
+			function payloadFor(form: HTMLFormElement): Record<string, unknown> {
+				const payload: Record<string, unknown> = {};
+				for (const [key, value] of new FormData(form)) {
+					if (typeof value === 'string') payload[key] = value;
+				}
+
+				form.querySelectorAll<HTMLInputElement>('input[type="checkbox"][name]').forEach((input) => {
+					payload[input.name] = input.checked;
+				});
+
+				if (typeof payload.display_order === 'string') payload.display_order = Number(payload.display_order);
+				if (typeof payload.tags === 'string') {
+					payload.tags = payload.tags.split(',').map((tag) => tag.trim()).filter(Boolean);
+				}
+				if (typeof payload.image_urls === 'string') {
+					payload.image_urls = JSON.parse(payload.image_urls) as unknown;
+				}
+
+				if (form.dataset.resource === 'profile') {
+					payload.socials = Array.from(form.querySelectorAll<HTMLElement>('[data-social-row]'))
+						.map((row) => ({
+							label: row.querySelector<HTMLInputElement>('[data-social-label]')?.value.trim() ?? '',
+							url: row.querySelector<HTMLInputElement>('[data-social-url]')?.value.trim() ?? '',
+						}))
+						.filter((social) => social.label && social.url);
+				}
+
+				for (const key of ['video_url', 'pdf_url', 'repo_url', 'live_url', 'expiration_date', 'credential_id', 'credential_url', 'image_url', 'avatar_url', 'resume_pdf_url', 'cover_image_url']) {
+					if (payload[key] === '') payload[key] = null;
+				}
+
+				return payload;
+			}
+
+			async function saveRecord(form: HTMLFormElement) {
+				const message = form.querySelector<HTMLElement>('.admin-form-message');
+				const submitButton = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+				const resource = form.dataset.resource;
+				if (!resource) return;
+
+				if (message) message.textContent = 'Saving…';
+				if (submitButton) submitButton.disabled = true;
+
+				const previousUrls = new Map<string, string>();
+				form.querySelectorAll<HTMLInputElement>('input[type="hidden"][name][data-original-url]').forEach((input) => {
+					if (input.dataset.originalUrl) previousUrls.set(input.name, input.dataset.originalUrl);
+				});
+				const originalImagesInput = form.querySelector<HTMLInputElement>('[data-original-urls]');
+				const originalImageUrls: unknown = originalImagesInput ? JSON.parse(originalImagesInput.dataset.originalUrls ?? '[]') : [];
+
+				const newUploads: Array<{ bucket: string; path: string }> = [];
+				let recordSaved = false;
+
+				try {
+					const payload = payloadFor(form);
+					if (resource === 'projects') {
+						if (!isStringArray(payload.image_urls)) throw new Error('The project image list is invalid.');
+						const existingUrls = payload.image_urls;
+						const pendingFiles = pendingProjectImages.get(form) ?? [];
+						if (existingUrls.length + pendingFiles.length > 10) {
+							throw new Error('A project can have up to 10 valid images.');
+						}
+						const uploadedImageUrls: string[] = [];
+						for (const file of pendingFiles) {
+							const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-');
+							const path = `${crypto.randomUUID()}-${safeName}`;
+							const { error } = await supabase.storage.from('portfolio-images').upload(path, file, {
+								contentType: file.type,
+								upsert: false,
+							});
+							if (error) throw new Error(`Could not upload ${file.name}: ${error.message}`);
+							newUploads.push({ bucket: 'portfolio-images', path });
+							uploadedImageUrls.push(supabase.storage.from('portfolio-images').getPublicUrl(path).data.publicUrl);
+						}
+						const allImageUrls = [...existingUrls, ...uploadedImageUrls];
+						payload.image_urls = allImageUrls;
+						if (typeof payload.cover_image_url === 'string' && payload.cover_image_url.startsWith('pending:')) {
+							const index = Number(payload.cover_image_url.slice('pending:'.length));
+							payload.cover_image_url = uploadedImageUrls[index] ?? null;
+						}
+						if (allImageUrls.length > 0 && !payload.cover_image_url) {
+							payload.cover_image_url = allImageUrls[0];
+						}
+						if (typeof payload.cover_image_url === 'string' && !allImageUrls.includes(payload.cover_image_url)) {
+							throw new Error('Choose a cover image from the project gallery.');
+						}
+					}
+
+					for (const input of form.querySelectorAll<HTMLInputElement>('input[type="file"][data-storage-field]')) {
+						const file = input.files?.[0];
+						const field = input.dataset.storageField;
+						const bucket = input.dataset.storageBucket;
+						if (!file || !field || !bucket) continue;
+
+						const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-');
+						const path = `${crypto.randomUUID()}-${safeName}`;
+						const { error } = await supabase.storage.from(bucket).upload(path, file, {
+							contentType: file.type,
+							upsert: false,
+						});
+						if (error) throw new Error(`Could not upload ${file.name}: ${error.message}`);
+						newUploads.push({ bucket, path });
+						payload[field] = supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+					}
+
+					const id = typeof payload.id === 'string' ? payload.id : '';
+					const method = resource === 'profile' ? 'POST' : id ? 'PATCH' : 'POST';
+					const response = await fetch(`/api/admin/${resource}`, {
+						method,
+						headers: { 'content-type': 'application/json' },
+						credentials: 'same-origin',
+						body: JSON.stringify(payload),
+					});
+					const result: unknown = await response.json();
+					if (!response.ok) {
+						const errorMessage =
+							typeof result === 'object' && result !== null && 'error' in result && typeof result.error === 'string'
+								? result.error
+								: `Request failed with status ${response.status}.`;
+						throw new Error(errorMessage);
+					}
+					recordSaved = true;
+
+					const currentUrls = payload;
+					for (const [field, oldUrl] of previousUrls) {
+						const newUrl = currentUrls[field];
+						if (typeof newUrl === 'string' && newUrl !== oldUrl) {
+							await removeStoredUrl(field, oldUrl);
+						} else if (newUrl === null) {
+							await removeStoredUrl(field, oldUrl);
+						}
+					}
+					if (Array.isArray(originalImageUrls) && isStringArray(payload.image_urls)) {
+						const currentImageUrls = payload.image_urls;
+						for (const oldUrl of originalImageUrls) {
+							if (typeof oldUrl === 'string' && !currentImageUrls.includes(oldUrl)) {
+								await removeStoredUrl('cover_image_url', oldUrl);
+							}
+						}
+					}
+
+					window.location.reload();
+				} catch (error) {
+					let messageText = error instanceof Error ? error.message : 'Could not save this record.';
+					if (!recordSaved && newUploads.length > 0) {
+						try {
+							await removeUploadedFiles(newUploads);
+						} catch (cleanupError) {
+							const cleanupMessage = cleanupError instanceof Error ? cleanupError.message : 'Could not clean up uploaded files.';
+							messageText += ` Upload cleanup failed: ${cleanupMessage}`;
+						}
+					}
+					if (message) message.textContent = messageText;
+					if (submitButton) submitButton.disabled = false;
+				}
+			}
+
+			async function deleteRecord(form: HTMLFormElement) {
+				const resource = form.dataset.resource;
+				const id = form.dataset.recordId;
+				if (!resource || !id || !window.confirm('Delete this record? This cannot be undone.')) return;
+
+				const message = form.querySelector<HTMLElement>('.admin-form-message');
+				const media = Array.from(form.querySelectorAll<HTMLInputElement>('input[type="hidden"][name][data-original-url]'))
+					.filter((input) => input.dataset.originalUrl)
+					.map((input) => ({ field: input.name, url: input.dataset.originalUrl ?? '' }));
+				const originalImagesInput = form.querySelector<HTMLInputElement>('[data-original-urls]');
+				if (originalImagesInput) {
+					const imageUrls: unknown = JSON.parse(originalImagesInput.dataset.originalUrls ?? '[]');
+					if (Array.isArray(imageUrls)) {
+						imageUrls.forEach((url) => {
+							if (typeof url === 'string') media.push({ field: 'cover_image_url', url });
+						});
+					}
+				}
+
+				try {
+					const response = await fetch(`/api/admin/${resource}`, {
+						method: 'DELETE',
+						headers: { 'content-type': 'application/json' },
+						credentials: 'same-origin',
+						body: JSON.stringify({ id }),
+					});
+					const result: unknown = await response.json();
+					if (!response.ok) {
+						const errorMessage =
+							typeof result === 'object' && result !== null && 'error' in result && typeof result.error === 'string'
+								? result.error
+								: `Request failed with status ${response.status}.`;
+						throw new Error(errorMessage);
+					}
+
+					const cleanupErrors: string[] = [];
+					for (const item of media) {
+						try {
+							await removeStoredUrl(item.field, item.url);
+						} catch (error) {
+							cleanupErrors.push(error instanceof Error ? error.message : `Could not remove ${item.field}.`);
+						}
+					}
+
+					if (cleanupErrors.length > 0) {
+						if (message) message.textContent = `Record deleted, but some files could not be removed: ${cleanupErrors.join('; ')}`;
+						form.querySelector<HTMLButtonElement>('[data-delete-record]')?.remove();
+						return;
+					}
+
+					form.closest('details')?.remove();
+				} catch (error) {
+					if (message) message.textContent = error instanceof Error ? error.message : 'Could not delete this record.';
+				}
+			}
+
+			async function removeStoredUrl(field: string, url: unknown) {
+				if (typeof url !== 'string' || !url) return;
+				const bucket = bucketForField(field);
+				const path = pathFromPublicUrl(bucket, url);
+				const { error } = await supabase.storage.from(bucket).remove([path]);
+				if (error) throw new Error(`Could not remove the replaced ${field}: ${error.message}`);
+			}
+
+			function bucketForField(field: string): string {
+				if (field === 'avatar_url' || field === 'cover_image_url' || field === 'image_url') return 'portfolio-images';
+				if (field === 'video_url') return 'portfolio-videos';
+				if (field.endsWith('_pdf_url') || field === 'pdf_url') return 'portfolio-pdfs';
+				throw new Error(`Unsupported media field: ${field}`);
+			}
+
+			function pathFromPublicUrl(bucket: string, value: string): string {
+				const marker = `/storage/v1/object/public/${bucket}/`;
+				const pathname = new URL(value).pathname;
+				const markerIndex = pathname.indexOf(marker);
+				if (markerIndex < 0) throw new Error(`This file is not in the ${bucket} bucket.`);
+				return decodeURIComponent(pathname.slice(markerIndex + marker.length));
+			}
+
+			async function removeUploadedFiles(files: Array<{ bucket: string; path: string }>) {
+				for (const file of files) {
+					const { error } = await supabase.storage.from(file.bucket).remove([file.path]);
+					if (error) throw new Error(`Could not clean up uploaded file: ${error.message}`);
+				}
+			}
+		</script>
+	</body>
+</html>

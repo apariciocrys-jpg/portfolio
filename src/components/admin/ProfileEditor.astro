@@ -1,0 +1,65 @@
+---
+import type { ProfileRow } from '../../lib/supabase/database.types';
+
+interface Props {
+	profile: ProfileRow | null;
+}
+
+const { profile } = Astro.props;
+const socials = profile?.socials.length ? profile.socials : [{ label: '', url: '' }];
+---
+
+<form class="admin-form" data-record-form data-resource="profile">
+	<input type="hidden" name="id" value="1" />
+	<div class="admin-field-grid">
+		<label>Name<input name="name" required value={profile?.name ?? ''} /></label>
+		<label>Email<input name="email" type="email" required value={profile?.email ?? ''} /></label>
+		<label>Role — English<input name="role_en" required value={profile?.role_en ?? ''} /></label>
+		<label>Role — Spanish<input name="role_es" required value={profile?.role_es ?? ''} /></label>
+		<label class="admin-field-full">Bio — English<textarea name="bio_en" rows="4" required>{profile?.bio_en ?? ''}</textarea></label>
+		<label class="admin-field-full">Bio — Spanish<textarea name="bio_es" rows="4" required>{profile?.bio_es ?? ''}</textarea></label>
+		<label>Hero note — English<input name="hero_note_en" required value={profile?.hero_note_en ?? 'Design · Development · Details'} /></label>
+		<label>Hero note — Spanish<input name="hero_note_es" required value={profile?.hero_note_es ?? 'Diseño · Desarrollo · Detalles'} /></label>
+		<label class="admin-field-full">Location<input name="location" value={profile?.location ?? ''} /></label>
+	</div>
+
+	<fieldset class="admin-socials">
+		<legend>Social links</legend>
+		<div data-social-list>
+			{socials.map((social) => (
+				<div class="admin-social-row" data-social-row>
+					<label>Label<input data-social-label value={social.label} placeholder="GitHub" /></label>
+					<label>URL<input data-social-url type="url" value={social.url} placeholder="https://github.com/username" /></label>
+					<button class="admin-button admin-button-muted" type="button" data-remove-social aria-label="Remove social link">Remove</button>
+				</div>
+			))}
+		</div>
+		<button class="admin-button admin-button-muted" type="button" data-add-social>Add social link</button>
+	</fieldset>
+
+	<div class="admin-field-grid">
+		<div class="admin-media-field">
+			<label for="profile-avatar">Avatar image <span class="admin-help">(max 10 MB)</span></label>
+			<input id="profile-avatar" type="file" accept="image/*" data-storage-field="avatar_url" data-storage-bucket="portfolio-images" />
+			<input type="hidden" name="avatar_url" value={profile?.avatar_url ?? ''} data-original-url={profile?.avatar_url ?? ''} />
+			<div class="admin-media-preview" data-preview-for="avatar_url">
+				{profile?.avatar_url ? <img src={profile.avatar_url} alt="Current profile avatar" loading="lazy" /> : <span>No avatar uploaded</span>}
+			</div>
+			{profile?.avatar_url && <button class="admin-button admin-button-muted" type="button" data-remove-storage="avatar_url">Remove avatar</button>}
+		</div>
+		<div class="admin-media-field">
+			<label for="profile-resume">Résumé PDF <span class="admin-help">(max 20 MB)</span></label>
+			<input id="profile-resume" type="file" accept="application/pdf" data-storage-field="resume_pdf_url" data-storage-bucket="portfolio-pdfs" />
+			<input type="hidden" name="resume_pdf_url" value={profile?.resume_pdf_url ?? ''} data-original-url={profile?.resume_pdf_url ?? ''} />
+			<div class="admin-media-preview" data-preview-for="resume_pdf_url">
+				{profile?.resume_pdf_url ? <a href={profile.resume_pdf_url} target="_blank" rel="noopener noreferrer">Open current résumé</a> : <span>No résumé uploaded</span>}
+			</div>
+			{profile?.resume_pdf_url && <button class="admin-button admin-button-muted" type="button" data-remove-storage="resume_pdf_url">Remove résumé</button>}
+		</div>
+	</div>
+
+	<div class="admin-form-footer">
+		<p class="admin-form-message" aria-live="polite"></p>
+		<button class="admin-button admin-button-primary" type="submit">Save profile</button>
+	</div>
+</form>

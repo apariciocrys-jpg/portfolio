@@ -1,63 +1,94 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n';
-import type { CollectionEntry } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import { useTranslations, type Locale } from '../i18n/ui';
+import type { ProjectRow } from '../lib/supabase/database.types';
 
 interface Props {
 	lang: Locale;
-	project: CollectionEntry<'projects'>;
+	project: ProjectRow;
+	previousProject: Pick<ProjectRow, 'slug' | 'title_en' | 'title_es'> | null;
+	nextProject: Pick<ProjectRow, 'slug' | 'title_en' | 'title_es'> | null;
 }
 
-const { lang, project } = Astro.props;
+const { lang, project, previousProject, nextProject } = Astro.props;
 const t = useTranslations(lang);
 const projectsHref = `${getRelativeLocaleUrl(lang)}#projects`;
+const title = lang === 'es' ? project.title_es : project.title_en;
+const summary = lang === 'es' ? project.summary_es : project.summary_en;
+const description = lang === 'es' ? project.description_es : project.description_en;
+const galleryImages = project.image_urls.filter((imageUrl) => imageUrl !== project.cover_image_url);
+const previousHref = previousProject ? getRelativeLocaleUrl(lang, `projects/${previousProject.slug}`) : null;
+const nextHref = nextProject ? getRelativeLocaleUrl(lang, `projects/${nextProject.slug}`) : null;
+const descriptionBlocks = description.split(/\n{2,}/).filter(Boolean).map((text) => {
+	const heading = text.match(/^#{1,3}\s+(.+)$/);
+	return heading ? { type: 'heading' as const, text: heading[1] } : { type: 'paragraph' as const, text };
+});
 ---
 
-<BaseLayout lang={lang} title={`${project.data.title} — Crysthel Aparicio`} description={project.data.summary}>
+<BaseLayout lang={lang} title={`${title} — Portfolio`} description={summary}>
 	<article class="project-detail section-wrap">
 		<a class="back-link" href={projectsHref}>← {t('backToProjects')}</a>
 		<header class="detail-header reveal-on-scroll">
-			<p class="eyebrow">{lang === 'es' ? 'Caso de estudio' : 'Case study'} <span class="heading-count">/ {String(project.data.order).padStart(2, '0')}</span></p>
-			<h1>{project.data.title}<span class="hero-period">.</span></h1>
-			<p class="detail-summary">{project.data.summary}</p>
+			<p class="eyebrow">{lang === 'es' ? 'Caso de estudio' : 'Case study'} <span class="heading-count">/ {String(project.display_order).padStart(2, '0')}</span></p>
+			<h1>{title}<span class="hero-period">.</span></h1>
+			<p class="detail-summary">{summary}</p>
 			<ul class="tag-list" aria-label={lang === 'es' ? 'Tecnologías' : 'Technologies'}>
-				{project.data.tags.map((tag) => <li>{tag}</li>)}
+				{project.tags.map((tag) => <li>{tag}</li>)}
 			</ul>
 		</header>
-		<img
-			class="detail-cover"
-			src={project.data.coverImage}
-			alt={`${project.data.title} — ${project.data.summary}`}
-			loading="eager"
-			fetchpriority="high"
-			decoding="async"
-			width="1600"
-			height="1000"
-		/>
-		{project.data.youtubeId && (
-			<section class="video-section" aria-label={t('videoLabel')}>
-				<div class="video-frame">
-					<iframe
-						src={`https://www.youtube-nocookie.com/embed/${project.data.youtubeId}`}
-						title={`${t('videoLabel')}: ${project.data.title}`}
-						loading="lazy"
-						referrerpolicy="strict-origin-when-cross-origin"
-						allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-						allowfullscreen
-					></iframe>
-				</div>
-			</section>
+		{project.cover_image_url && (
+			<img
+				class="detail-cover"
+				src={project.cover_image_url}
+				alt={`${title} — ${summary}`}
+				loading="eager"
+				fetchpriority="high"
+				decoding="async"
+				width="1600"
+				height="1000"
+			/>
 		)}
-		<div class="detail-body">
-			<div class="detail-prose"><slot /></div>
-			{(project.data.liveUrl || project.data.repoUrl) && (
+		{galleryImages.length > 0 && (
+			<div class="detail-gallery" aria-label={lang === 'es' ? 'Imágenes del proyecto' : 'Project images'}>
+				{galleryImages.map((imageUrl, index) => (
+					<img src={imageUrl} alt={`${title} — ${lang === 'es' ? 'imagen' : 'image'} ${index + 2}`} loading="lazy" decoding="async" />
+				))}
+			</div>
+		)}
+		<div class="detail-body reveal-on-scroll">
+			<div class="detail-prose">
+				{descriptionBlocks.map((block) => block.type === 'heading' ? <h2>{block.text}</h2> : <p>{block.text}</p>)}
+			</div>
+			{(project.video_url || project.live_url || project.repo_url || project.pdf_url) && (
 				<aside class="detail-actions" aria-label={lang === 'es' ? 'Enlaces del proyecto' : 'Project links'}>
-					{project.data.liveUrl && <a class="button button-primary" href={project.data.liveUrl} target="_blank" rel="noreferrer">{t('liveDemo')} <span aria-hidden="true">↗</span></a>}
-					{project.data.repoUrl && <a class="button button-secondary" href={project.data.repoUrl} target="_blank" rel="noreferrer">{t('sourceCode')} <span aria-hidden="true">↗</span></a>}
+					{project.video_url && (
+						<button class="button button-primary demo-trigger" type="button" data-demo-open data-video-url={project.video_url} data-video-poster={project.cover_image_url || undefined} data-video-title={title}>
+							{t('liveDemo')} <span aria-hidden="true">▶</span>
+						</button>
+					)}
+					{project.live_url && <a class="button button-secondary" href={project.live_url} target="_blank" rel="noopener noreferrer">{t('goToSite')} <span aria-hidden="true">↗</span></a>}
+					{project.repo_url && <a class="button button-secondary" href={project.repo_url} target="_blank" rel="noopener noreferrer">{t('sourceCode')} <span aria-hidden="true">↗</span></a>}
+					{project.pdf_url && <a class="button button-secondary" href={project.pdf_url} target="_blank" rel="noopener noreferrer">{t('downloadCaseStudy')} <span aria-hidden="true">↗</span></a>}
 				</aside>
 			)}
 		</div>
+		{(previousProject || nextProject) && (
+			<nav class="project-navigation" aria-label={lang === 'es' ? 'Navegación de proyectos' : 'Project navigation'}>
+				{previousProject && previousHref && (
+					<a class="project-navigation-link project-navigation-previous" href={previousHref}>
+						<span>{t('previousProject')} <span aria-hidden="true">←</span></span>
+						<strong>{lang === 'es' ? previousProject.title_es : previousProject.title_en}</strong>
+					</a>
+				)}
+				{nextProject && nextHref && (
+					<a class="project-navigation-link project-navigation-next" href={nextHref}>
+						<span>{t('nextProject')} <span aria-hidden="true">→</span></span>
+						<strong>{lang === 'es' ? nextProject.title_es : nextProject.title_en}</strong>
+					</a>
+				)}
+			</nav>
+		)}
 		<a class="back-link detail-back" href={projectsHref}>← {t('backToProjects')}</a>
 	</article>
 </BaseLayout>
