@@ -1,0 +1,63 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import { useTranslations, type Locale } from '../i18n/ui';
+
+interface Props {
+	lang: Locale;
+	project: CollectionEntry<'projects'>;
+}
+
+const { lang, project } = Astro.props;
+const t = useTranslations(lang);
+const projectsHref = `${getRelativeLocaleUrl(lang)}#projects`;
+---
+
+<BaseLayout lang={lang} title={`${project.data.title} — Crysthel Aparicio`} description={project.data.summary}>
+	<article class="project-detail section-wrap">
+		<a class="back-link" href={projectsHref}>← {t('backToProjects')}</a>
+		<header class="detail-header reveal-on-scroll">
+			<p class="eyebrow">{lang === 'es' ? 'Caso de estudio' : 'Case study'} <span class="heading-count">/ {String(project.data.order).padStart(2, '0')}</span></p>
+			<h1>{project.data.title}<span class="hero-period">.</span></h1>
+			<p class="detail-summary">{project.data.summary}</p>
+			<ul class="tag-list" aria-label={lang === 'es' ? 'Tecnologías' : 'Technologies'}>
+				{project.data.tags.map((tag) => <li>{tag}</li>)}
+			</ul>
+		</header>
+		<img
+			class="detail-cover"
+			src={project.data.coverImage}
+			alt={`${project.data.title} — ${project.data.summary}`}
+			loading="eager"
+			fetchpriority="high"
+			decoding="async"
+			width="1600"
+			height="1000"
+		/>
+		{project.data.youtubeId && (
+			<section class="video-section" aria-label={t('videoLabel')}>
+				<div class="video-frame">
+					<iframe
+						src={`https://www.youtube-nocookie.com/embed/${project.data.youtubeId}`}
+						title={`${t('videoLabel')}: ${project.data.title}`}
+						loading="lazy"
+						referrerpolicy="strict-origin-when-cross-origin"
+						allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+						allowfullscreen
+					></iframe>
+				</div>
+			</section>
+		)}
+		<div class="detail-body">
+			<div class="detail-prose"><slot /></div>
+			{(project.data.liveUrl || project.data.repoUrl) && (
+				<aside class="detail-actions" aria-label={lang === 'es' ? 'Enlaces del proyecto' : 'Project links'}>
+					{project.data.liveUrl && <a class="button button-primary" href={project.data.liveUrl} target="_blank" rel="noreferrer">{t('liveDemo')} <span aria-hidden="true">↗</span></a>}
+					{project.data.repoUrl && <a class="button button-secondary" href={project.data.repoUrl} target="_blank" rel="noreferrer">{t('sourceCode')} <span aria-hidden="true">↗</span></a>}
+				</aside>
+			)}
+		</div>
+		<a class="back-link detail-back" href={projectsHref}>← {t('backToProjects')}</a>
+	</article>
+</BaseLayout>

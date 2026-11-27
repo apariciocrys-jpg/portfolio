@@ -1,0 +1,129 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import type { Locale } from '../i18n/ui';
+import { useTranslations } from '../i18n/ui';
+import '../styles/global.css';
+
+interface Props {
+	lang: Locale;
+	title: string;
+	description: string;
+}
+
+const { lang, title, description } = Astro.props;
+const t = useTranslations(lang);
+const otherLocale: Locale = lang === 'en' ? 'es' : 'en';
+const routePath = Astro.url.pathname
+	.replace(/^\/es(?=\/|$)/, '')
+	.replace(/^\/|\/$/g, '');
+const languageHref = getRelativeLocaleUrl(otherLocale, routePath);
+const homeHref = getRelativeLocaleUrl(lang);
+---
+
+<!doctype html>
+<html lang={lang}>
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<meta name="description" content={description} />
+		<meta name="theme-color" content="#fdfcdc" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap"
+			rel="stylesheet"
+		/>
+		<script is:inline>
+			const savedTheme = localStorage.getItem('portfolio-theme');
+			if (savedTheme === 'light' || savedTheme === 'dark') {
+				document.documentElement.dataset.theme = savedTheme;
+				document.querySelector('meta[name="theme-color"]')?.setAttribute(
+					'content',
+					savedTheme === 'dark' ? '#10252b' : '#fdfcdc',
+				);
+			}
+		</script>
+		<title>{title}</title>
+	</head>
+	<body>
+		<div class="site-shell">
+			<header class="site-header">
+				<a class="wordmark" href={homeHref} aria-label="Home">
+					<span class="wordmark-mark">CA</span>
+					<span class="wordmark-name">Crysthel Aparicio<span class="wordmark-dot">.</span></span>
+				</a>
+				<input class="theme-checkbox" type="checkbox" id="theme-toggle" />
+				<nav class="site-nav" aria-label={lang === 'es' ? 'Navegación principal' : 'Main navigation'}>
+					<a href={`${homeHref}#projects`}>{t('navProjects')}</a>
+					<a href={`${homeHref}#about`}>{t('navAbout')}</a>
+					<a href={`${homeHref}#contact`}>{t('navContact')}</a>
+					<a
+						class="language-link"
+						href={languageHref}
+						lang={otherLocale}
+						data-language-switch
+						aria-label={`${t('languageLabel')}: ${t('switchLanguage')}`}
+					>
+						{t('switchLanguage')}
+					</a>
+					<label class="theme-switch" for="theme-toggle">
+						<span class="theme-icon" aria-hidden="true">◐</span>
+						<span class="theme-label-light">{t('themeDark')}</span>
+						<span class="theme-label-dark">{t('themeLight')}</span>
+					</label>
+				</nav>
+			</header>
+			<main id="main-content">
+				<slot />
+			</main>
+			<footer class="site-footer">
+				<a class="footer-mark" href={homeHref}>CA<span>.</span></a>
+				<p>{t('footerNote')}</p>
+				<a class="back-to-top" href="#main-content">{lang === 'es' ? 'Volver arriba ↑' : 'Back to top ↑'}</a>
+			</footer>
+		</div>
+		<script is:inline>
+			const root = document.documentElement;
+			const themeToggle = document.getElementById('theme-toggle');
+			const activeLocale = root.lang;
+
+			localStorage.setItem('portfolio-language', activeLocale);
+
+			if (themeToggle) {
+				themeToggle.checked = root.dataset.theme === 'dark';
+				themeToggle.addEventListener('change', () => {
+					const theme = themeToggle.checked ? 'dark' : 'light';
+					root.dataset.theme = theme;
+					localStorage.setItem('portfolio-theme', theme);
+					document.querySelector('meta[name="theme-color"]')?.setAttribute(
+						'content',
+						theme === 'dark' ? '#10252b' : '#fdfcdc',
+					);
+				});
+			}
+
+			const languageSwitch = document.querySelector('[data-language-switch]');
+			languageSwitch?.addEventListener('click', () => {
+				const nextLocale = languageSwitch.getAttribute('lang');
+				if (nextLocale) {
+					localStorage.setItem('portfolio-language', nextLocale);
+				}
+			});
+
+			const carousel = document.getElementById('project-carousel');
+			document.querySelectorAll('[data-carousel-scroll]').forEach((button) => {
+				button.addEventListener('click', () => {
+					if (!carousel) return;
+					const direction = Number(button.getAttribute('data-carousel-scroll'));
+					carousel.scrollBy({
+						left: direction * carousel.clientWidth * 0.8,
+						behavior: 'smooth',
+					});
+				});
+			});
+		</script>
+	</body>
+</html>

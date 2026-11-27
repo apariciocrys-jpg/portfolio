@@ -1,0 +1,10 @@
+{
+  "name": "Crysthel Aparicio",
+  "role": "Independent developer & QA engineer",
+  "bio": "I turn thoughtful ideas into useful, expressive digital products. I enjoy working across the stack, sweating the small details, and building tools that make everyday work feel a little better.",
+  "location": "Tegucigalpa, Honduras",
+  "email": "email@example.com",
+  "socials": [
+    { "label": "GitHub", "url": "https://github.com/CrysthelAparicio" }
+  ]
+}

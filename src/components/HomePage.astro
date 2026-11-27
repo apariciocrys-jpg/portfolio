@@ -1,0 +1,100 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import ProjectCard from './ProjectCard.astro';
+import { useTranslations, type Locale } from '../i18n/ui';
+
+interface Props {
+	lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const [profiles, allProjects] = await Promise.all([
+	getCollection('profile'),
+	getCollection('projects', ({ id }) => id.startsWith(`${lang}/`)),
+]);
+const profile = profiles.find((entry) => entry.id === lang);
+
+if (!profile) {
+	throw new Error(`Missing profile content for locale "${lang}".`);
+}
+
+const projects = allProjects.sort((a, b) => a.data.order - b.data.order);
+const featuredCount = projects.filter((project) => project.data.featured).length;
+const intro = lang === 'es' ? 'Hola, soy' : "Hi, I'm";
+---
+
+<BaseLayout lang={lang} title={`${profile.data.name} — ${profile.data.role}`} description={profile.data.bio}>
+	<section class="hero section-wrap" aria-labelledby="hero-title">
+		<div class="hero-copy">
+			<p class="eyebrow"><span class="status-dot"></span>{profile.data.location}</p>
+			<h1 id="hero-title">{intro}<br /><span class="hero-name">{profile.data.name}</span><span class="hero-period">.</span></h1>
+			<p class="hero-role">{profile.data.role}</p>
+			<p class="hero-bio">{profile.data.bio}</p>
+			<div class="hero-actions">
+				<a class="button button-primary" href="#projects">{t('navProjects')} <span aria-hidden="true">↓</span></a>
+				<a class="button button-secondary" href="#contact">{t('navContact')} <span aria-hidden="true">↗</span></a>
+			</div>
+		</div>
+		<div class="hero-aside" aria-hidden="true">
+			<div class="orbit orbit-outer"></div>
+			<div class="orbit orbit-inner"></div>
+			<div class="hero-monogram">CA<span>.</span></div>
+			<p class="hero-aside-note">{lang === 'es' ? 'Diseño · Desarrollo · Detalles' : 'Design · Development · Details'}</p>
+		</div>
+		<div class="hero-index"><span>01</span><span class="index-line"></span><span>{lang === 'es' ? 'Portafolio' : 'Portfolio'} / 2026</span></div>
+	</section>
+
+	<section class="projects-section section-wrap" id="projects" aria-labelledby="projects-title">
+		<div class="section-heading">
+			<div>
+				<p class="eyebrow">{t('featuredLabel')} <span class="heading-count">({String(featuredCount).padStart(2, '0')})</span></p>
+				<h2 id="projects-title">{t('projectsHeading')}<span class="hero-period">.</span></h2>
+			</div>
+			<div class="section-heading-aside">
+				<p class="section-aside">{lang === 'es' ? 'Una selección de trabajo, exploración y curiosidad.' : 'A selection of work, exploration, and curiosity.'}</p>
+				<div class="carousel-controls" aria-label={t('carouselLabel')}>
+					<button class="carousel-button" type="button" data-carousel-scroll="-1" aria-controls="project-carousel" aria-label={t('carouselPrevious')}>←</button>
+					<button class="carousel-button" type="button" data-carousel-scroll="1" aria-controls="project-carousel" aria-label={t('carouselNext')}>→</button>
+				</div>
+			</div>
+		</div>
+		<div
+			class="project-carousel"
+			id="project-carousel"
+			role="region"
+			aria-roledescription="carousel"
+			aria-label={t('carouselLabel')}
+			tabindex="0"
+		>
+			<div class="project-track">
+				{projects.map((project) => <ProjectCard project={project} lang={lang} />)}
+			</div>
+		</div>
+	</section>
+
+	<section class="about-section section-wrap reveal-on-scroll" id="about" aria-labelledby="about-title">
+		<div class="section-kicker"><span>02</span><span class="index-line"></span><span>{t('navAbout')}</span></div>
+		<div class="about-content">
+			<p class="eyebrow">{lang === 'es' ? 'La persona detrás de la pantalla' : 'The person behind the pixels'}</p>
+			<h2 id="about-title">{t('aboutHeading')}<span class="hero-period">.</span></h2>
+			<p class="about-bio">{profile.data.bio}</p>
+			<div class="social-links">
+				{profile.data.socials.map((social) => (
+					<a class="text-link" href={social.url} target="_blank" rel="noreferrer">{social.label} <span aria-hidden="true">↗</span></a>
+				))}
+			</div>
+		</div>
+	</section>
+
+	<section class="contact-section section-wrap reveal-on-scroll" id="contact" aria-labelledby="contact-title">
+		<div class="contact-content">
+			<p class="eyebrow"><span class="status-dot"></span>{t('navContact')}</p>
+			<h2 id="contact-title">{t('contactHeading')}<span class="hero-period">.</span></h2>
+			<p>{t('contactPrompt')}</p>
+			<a class="contact-email" href={`mailto:${profile.data.email}`}>{profile.data.email} <span aria-hidden="true">↗</span></a>
+		</div>
+		<span class="contact-number" aria-hidden="true">03</span>
+	</section>
+</BaseLayout>
