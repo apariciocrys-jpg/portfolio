@@ -465,6 +465,10 @@ input {
 	gap: 8px;
 }
 
+.carousel-controls[hidden] {
+	display: none;
+}
+
 .carousel-button {
 	width: 42px;
 	height: 42px;
