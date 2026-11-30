@@ -196,6 +196,83 @@
 	font-size: 10px;
 }
 
+.admin-switch-group {
+	display: grid;
+	gap: 10px;
+	padding-top: 6px;
+}
+
+.admin-switch-heading {
+	color: var(--muted);
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.admin-switch-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 14px 24px;
+}
+
+.admin-switch {
+	position: relative;
+	display: inline-flex !important;
+	grid-template-columns: none !important;
+	align-items: center;
+	gap: 10px !important;
+	cursor: pointer;
+	font-size: 12px !important;
+	font-weight: 500 !important;
+}
+
+.admin-switch input {
+	position: absolute;
+	opacity: 0;
+	width: 1px;
+	height: 1px;
+	pointer-events: none;
+}
+
+.admin-switch-track {
+	position: relative;
+	width: 38px;
+	height: 22px;
+	flex: 0 0 auto;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	background: var(--surface);
+	transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.admin-switch-track::after {
+	content: '';
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background: var(--muted);
+	transition: transform 180ms ease, background-color 180ms ease;
+}
+
+.admin-switch input:checked + .admin-switch-track {
+	background: var(--cerulean);
+	border-color: var(--cerulean);
+}
+
+.admin-switch input:checked + .admin-switch-track::after {
+	transform: translateX(16px);
+	background: #fff;
+}
+
+.admin-switch input:focus-visible + .admin-switch-track {
+	outline: 2px solid var(--cerulean);
+	outline-offset: 2px;
+}
+
 .admin-help {
 	color: var(--muted);
 	font-weight: 400;
@@ -439,4 +516,86 @@
 	.admin-form-actions {
 		justify-content: space-between;
 	}
+}
+
+.admin-confirm-dialog {
+	width: min(440px, calc(100% - 32px));
+	max-width: none;
+	position: fixed;
+	inset: 0;
+	margin: auto;
+	padding: 0;
+	border: 0;
+	border-radius: 18px;
+	background: transparent;
+	color: var(--ink);
+	outline: none;
+}
+
+.admin-confirm-dialog[open] {
+	display: grid;
+	place-items: center;
+}
+
+.admin-confirm-dialog::backdrop {
+	background: rgb(8 20 24 / 68%);
+	backdrop-filter: blur(8px);
+}
+
+.admin-confirm-card {
+	width: 100%;
+	display: grid;
+	gap: 12px;
+	padding: 20px;
+	border: 1px solid var(--line);
+	border-radius: 18px;
+	background: var(--card);
+	box-shadow: var(--shadow-raised);
+}
+
+.admin-confirm-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.admin-confirm-close {
+	width: 34px;
+	height: 34px;
+	padding: 0;
+	display: grid;
+	place-items: center;
+	border: 1px solid var(--line);
+	border-radius: 50%;
+	background: var(--surface);
+	color: var(--ink);
+	cursor: pointer;
+	transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.admin-confirm-close:hover {
+	background: var(--cerulean);
+	border-color: var(--cerulean);
+	color: #fff;
+}
+
+.admin-confirm-card h2 {
+	margin: 0;
+	font-size: 20px;
+	font-weight: 700;
+}
+
+.admin-confirm-card p {
+	margin: 0;
+	color: var(--muted);
+	font-size: 13px;
+	line-height: 1.55;
+}
+
+.admin-confirm-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+	margin-top: 6px;
 }

@@ -36,6 +36,9 @@ export type ProjectRow = {
 	pdf_url: string | null;
 	repo_url: string | null;
 	live_url: string | null;
+	show_live_url: boolean;
+	show_repo_url: boolean;
+	show_pdf_url: boolean;
 	featured: boolean;
 	is_visible: boolean;
 	display_order: number;

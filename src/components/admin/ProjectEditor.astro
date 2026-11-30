@@ -30,6 +30,26 @@ const coverImage = project?.cover_image_url ?? '';
 			<span>Featured <span class="admin-help">(included in the featured count on the public homepage)</span></span>
 		</label>
 		<label class="admin-checkbox"><input name="is_visible" type="checkbox" checked={project?.is_visible ?? true} /> Show on public site</label>
+		<div class="admin-switch-group admin-field-full">
+			<span class="admin-switch-heading">Project action buttons</span>
+			<div class="admin-switch-row">
+				<label class="admin-switch">
+					<input name="show_live_url" type="checkbox" role="switch" checked={project?.show_live_url ?? true} />
+					<span class="admin-switch-track" aria-hidden="true"></span>
+					<span>Show "Go to site" button</span>
+				</label>
+				<label class="admin-switch">
+					<input name="show_repo_url" type="checkbox" role="switch" checked={project?.show_repo_url ?? true} />
+					<span class="admin-switch-track" aria-hidden="true"></span>
+					<span>Show "Source code" button</span>
+				</label>
+				<label class="admin-switch">
+					<input name="show_pdf_url" type="checkbox" role="switch" checked={project?.show_pdf_url ?? true} />
+					<span class="admin-switch-track" aria-hidden="true"></span>
+					<span>Show "Case study PDF" button</span>
+				</label>
+			</div>
+		</div>
 	</div>
 
 	<div class="admin-field-grid admin-media-grid">

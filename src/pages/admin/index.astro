@@ -135,6 +135,25 @@ if (user) {
 			)}
 		</main>
 
+		<dialog class="admin-confirm-dialog" data-confirm-dialog aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-description">
+			<div class="admin-confirm-card">
+				<div class="admin-confirm-header">
+					<span class="admin-kicker">Confirm deletion</span>
+					<button class="admin-confirm-close" type="button" data-confirm-cancel aria-label="Close confirmation">
+						<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+							<path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+						</svg>
+					</button>
+				</div>
+				<h2 id="confirm-dialog-title">Delete this record?</h2>
+				<p id="confirm-dialog-description" data-confirm-message>This action cannot be undone.</p>
+				<div class="admin-confirm-actions">
+					<button class="admin-button admin-button-muted" type="button" data-confirm-cancel>Cancel</button>
+					<button class="admin-button admin-button-danger" type="button" data-confirm-accept>Delete</button>
+				</div>
+			</div>
+		</dialog>
+
 		<script>
 			import { createBrowserClient } from '@supabase/ssr';
 
@@ -565,10 +584,59 @@ if (user) {
 				}
 			}
 
+			const confirmDialog = document.querySelector<HTMLDialogElement>('[data-confirm-dialog]');
+			const confirmMessage = confirmDialog?.querySelector<HTMLElement>('[data-confirm-message]');
+			const confirmAccept = confirmDialog?.querySelector<HTMLButtonElement>('[data-confirm-accept]');
+			const confirmCancelButtons = Array.from(confirmDialog?.querySelectorAll<HTMLButtonElement>('[data-confirm-cancel]') ?? []);
+
+			function confirmDelete(recordTitle?: string): Promise<boolean> {
+				if (!confirmDialog || !confirmAccept) {
+					return Promise.resolve(false);
+				}
+
+				if (confirmMessage) {
+					confirmMessage.textContent = recordTitle
+						? `“${recordTitle}” and its uploaded media will be permanently removed. This cannot be undone.`
+						: 'This record and its uploaded media will be permanently removed. This cannot be undone.';
+				}
+
+				return new Promise((resolve) => {
+					const cleanup = () => {
+						confirmAccept.removeEventListener('click', onAccept);
+						confirmCancelButtons.forEach((button) => button.removeEventListener('click', onCancel));
+						confirmDialog.removeEventListener('click', onBackdropClick);
+						confirmDialog.removeEventListener('cancel', onCancel);
+					};
+					const onAccept = () => {
+						cleanup();
+						confirmDialog.close();
+						resolve(true);
+					};
+					const onCancel = () => {
+						cleanup();
+						if (confirmDialog.open) confirmDialog.close();
+						resolve(false);
+					};
+					const onBackdropClick = (event: MouseEvent) => {
+						if (event.target === confirmDialog) onCancel();
+					};
+
+					confirmAccept.addEventListener('click', onAccept);
+					confirmCancelButtons.forEach((button) => button.addEventListener('click', onCancel));
+					confirmDialog.addEventListener('click', onBackdropClick);
+					confirmDialog.addEventListener('cancel', onCancel);
+					confirmDialog.showModal();
+				});
+			}
+
 			async function deleteRecord(form: HTMLFormElement) {
 				const resource = form.dataset.resource;
 				const id = form.dataset.recordId;
-				if (!resource || !id || !window.confirm('Delete this record? This cannot be undone.')) return;
+				if (!resource || !id) return;
+
+				const recordTitle = form.closest('details')?.querySelector('summary')?.textContent?.trim();
+				const confirmed = await confirmDelete(recordTitle);
+				if (!confirmed) return;
 
 				const message = form.querySelector<HTMLElement>('.admin-form-message');
 				const media = Array.from(form.querySelectorAll<HTMLInputElement>('input[type="hidden"][name][data-original-url]'))

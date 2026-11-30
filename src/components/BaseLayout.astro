@@ -83,12 +83,21 @@ const homeHref = getRelativeLocaleUrl(lang);
 			<dialog class="demo-dialog" data-demo-dialog aria-labelledby="demo-dialog-title">
 				<div class="demo-dialog-content">
 					<div class="demo-dialog-heading">
-						<h2 id="demo-dialog-title" data-demo-title>{t('videoLabel')}</h2>
-						<button class="demo-dialog-close" type="button" data-demo-close aria-label={t('closeVideo')}>×</button>
+						<div class="demo-dialog-title-group">
+							<span class="demo-dialog-eyebrow">{t('videoLabel')}</span>
+							<h2 id="demo-dialog-title" data-demo-title>{t('videoLabel')}</h2>
+						</div>
+						<button class="demo-dialog-close" type="button" data-demo-close aria-label={t('closeVideo')}>
+							<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+								<path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+							</svg>
+						</button>
 					</div>
-					<video data-demo-player controls preload="metadata" playsinline>
-						{t('videoUnsupported')}
-					</video>
+					<div class="demo-dialog-media">
+						<video data-demo-player controls preload="metadata" playsinline>
+							{t('videoUnsupported')}
+						</video>
+					</div>
 				</div>
 			</dialog>
 			<footer class="site-footer">

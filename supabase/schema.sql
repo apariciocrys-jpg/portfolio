@@ -31,6 +31,9 @@ create table if not exists public.projects (
 	pdf_url text,
 	repo_url text,
 	live_url text,
+	show_live_url boolean not null default true,
+	show_repo_url boolean not null default true,
+	show_pdf_url boolean not null default true,
 	featured boolean not null default false,
 	is_visible boolean not null default true,
 	display_order integer not null default 0,
@@ -61,7 +64,10 @@ alter table public.profile
 
 alter table public.projects
 	add column if not exists image_urls text[] not null default '{}',
-	add column if not exists is_visible boolean not null default true;
+	add column if not exists is_visible boolean not null default true,
+	add column if not exists show_live_url boolean not null default true,
+	add column if not exists show_repo_url boolean not null default true,
+	add column if not exists show_pdf_url boolean not null default true;
 
 update public.projects
 set image_urls = array[cover_image_url]

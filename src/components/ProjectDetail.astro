@@ -17,7 +17,13 @@ const projectsHref = `${getRelativeLocaleUrl(lang)}#projects`;
 const title = lang === 'es' ? project.title_es : project.title_en;
 const summary = lang === 'es' ? project.summary_es : project.summary_en;
 const description = lang === 'es' ? project.description_es : project.description_en;
-const galleryImages = project.image_urls.filter((imageUrl) => imageUrl !== project.cover_image_url);
+const images = [
+	...(project.cover_image_url ? [project.cover_image_url] : []),
+	...project.image_urls.filter((imageUrl) => imageUrl !== project.cover_image_url),
+];
+const showLiveUrl = (project.show_live_url ?? true) && Boolean(project.live_url);
+const showRepoUrl = (project.show_repo_url ?? true) && Boolean(project.repo_url);
+const showPdfUrl = (project.show_pdf_url ?? true) && Boolean(project.pdf_url);
 const previousHref = previousProject ? getRelativeLocaleUrl(lang, `projects/${previousProject.slug}`) : null;
 const nextHref = nextProject ? getRelativeLocaleUrl(lang, `projects/${nextProject.slug}`) : null;
 const descriptionBlocks = description.split(/\n{2,}/).filter(Boolean).map((text) => {
@@ -33,62 +39,191 @@ const descriptionBlocks = description.split(/\n{2,}/).filter(Boolean).map((text)
 			<p class="eyebrow">{lang === 'es' ? 'Caso de estudio' : 'Case study'} <span class="heading-count">/ {String(project.display_order).padStart(2, '0')}</span></p>
 			<h1>{title}<span class="hero-period">.</span></h1>
 			<p class="detail-summary">{summary}</p>
-			<ul class="tag-list" aria-label={lang === 'es' ? 'Tecnologías' : 'Technologies'}>
-				{project.tags.map((tag) => <li>{tag}</li>)}
-			</ul>
-		</header>
-		{project.cover_image_url && (
-			<img
-				class="detail-cover"
-				src={project.cover_image_url}
-				alt={`${title} — ${summary}`}
-				loading="eager"
-				fetchpriority="high"
-				decoding="async"
-				width="1600"
-				height="1000"
-			/>
-		)}
-		{galleryImages.length > 0 && (
-			<div class="detail-gallery" aria-label={lang === 'es' ? 'Imágenes del proyecto' : 'Project images'}>
-				{galleryImages.map((imageUrl, index) => (
-					<img src={imageUrl} alt={`${title} — ${lang === 'es' ? 'imagen' : 'image'} ${index + 2}`} loading="lazy" decoding="async" />
-				))}
+			<div class="detail-header-meta">
+				<ul class="tag-list" aria-label={lang === 'es' ? 'Tecnologías' : 'Technologies'}>
+					{project.tags.map((tag) => <li>{tag}</li>)}
+				</ul>
+				{project.video_url && (
+					<button
+						class="button button-primary demo-trigger detail-header-demo"
+						type="button"
+						data-demo-open
+						data-video-url={project.video_url}
+						data-video-poster={project.cover_image_url || undefined}
+						data-video-title={title}
+					>
+						{t('liveDemo')} <span aria-hidden="true">▶</span>
+					</button>
+				)}
 			</div>
+		</header>
+		{images.length > 0 && (
+			<section
+				class="detail-carousel"
+				data-detail-carousel
+				role="region"
+				aria-roledescription="carousel"
+				aria-label={t('projectCarouselLabel')}
+				tabindex="0"
+			>
+				<div class="detail-carousel-stage">
+					<div class="detail-carousel-track" data-carousel-track>
+						{images.map((imageUrl, index) => (
+							<div class="detail-carousel-slide" data-carousel-slide>
+								<img
+									class="detail-carousel-image"
+									src={imageUrl}
+									alt={index === 0 ? `${title} — ${summary}` : `${title} — ${lang === 'es' ? 'imagen' : 'image'} ${index + 1}`}
+									loading={index === 0 ? 'eager' : 'lazy'}
+									fetchpriority={index === 0 ? 'high' : undefined}
+									decoding="async"
+									width="1600"
+									height="1000"
+								/>
+							</div>
+						))}
+					</div>
+					{images.length > 1 && (
+						<>
+							<button
+								class="carousel-button detail-carousel-arrow detail-carousel-prev"
+								type="button"
+								data-carousel-prev
+								aria-label={t('projectCarouselPrevious')}
+							>
+								←
+							</button>
+							<button
+								class="carousel-button detail-carousel-arrow detail-carousel-next"
+								type="button"
+								data-carousel-next
+								aria-label={t('projectCarouselNext')}
+							>
+								→
+							</button>
+						</>
+					)}
+				</div>
+				{images.length > 1 && (
+					<div class="detail-carousel-footer">
+						<div class="detail-carousel-thumbs" role="tablist" aria-label={t('projectCarouselLabel')}>
+							{images.map((imageUrl, index) => (
+								<button
+									class={`detail-carousel-thumb ${index === 0 ? 'is-active' : ''}`}
+									type="button"
+									role="tab"
+									aria-selected={index === 0 ? 'true' : 'false'}
+									aria-label={`${t('projectCarouselSelect')} ${index + 1}`}
+									data-carousel-thumb={index}
+								>
+									<img src={imageUrl} alt="" loading="lazy" decoding="async" />
+								</button>
+							))}
+						</div>
+						<p class="detail-carousel-counter" aria-live="polite">
+							<span data-carousel-current>1</span> / {images.length}
+						</p>
+					</div>
+				)}
+			</section>
 		)}
 		<div class="detail-body reveal-on-scroll">
 			<div class="detail-prose">
 				{descriptionBlocks.map((block) => block.type === 'heading' ? <h2>{block.text}</h2> : <p>{block.text}</p>)}
 			</div>
-			{(project.video_url || project.live_url || project.repo_url || project.pdf_url) && (
+			{(showLiveUrl || showRepoUrl || showPdfUrl) && (
 				<aside class="detail-actions" aria-label={lang === 'es' ? 'Enlaces del proyecto' : 'Project links'}>
-					{project.video_url && (
-						<button class="button button-primary demo-trigger" type="button" data-demo-open data-video-url={project.video_url} data-video-poster={project.cover_image_url || undefined} data-video-title={title}>
-							{t('liveDemo')} <span aria-hidden="true">▶</span>
-						</button>
-					)}
-					{project.live_url && <a class="button button-secondary" href={project.live_url} target="_blank" rel="noopener noreferrer">{t('goToSite')} <span aria-hidden="true">↗</span></a>}
-					{project.repo_url && <a class="button button-secondary" href={project.repo_url} target="_blank" rel="noopener noreferrer">{t('sourceCode')} <span aria-hidden="true">↗</span></a>}
-					{project.pdf_url && <a class="button button-secondary" href={project.pdf_url} target="_blank" rel="noopener noreferrer">{t('downloadCaseStudy')} <span aria-hidden="true">↗</span></a>}
+					{showLiveUrl && project.live_url && <a class="button button-secondary" href={project.live_url} target="_blank" rel="noopener noreferrer">{t('goToSite')} <span aria-hidden="true">↗</span></a>}
+					{showRepoUrl && project.repo_url && <a class="button button-secondary" href={project.repo_url} target="_blank" rel="noopener noreferrer">{t('sourceCode')} <span aria-hidden="true">↗</span></a>}
+					{showPdfUrl && project.pdf_url && <a class="button button-secondary" href={project.pdf_url} target="_blank" rel="noopener noreferrer">{t('downloadCaseStudy')} <span aria-hidden="true">↗</span></a>}
 				</aside>
 			)}
 		</div>
-		{(previousProject || nextProject) && (
-			<nav class="project-navigation" aria-label={lang === 'es' ? 'Navegación de proyectos' : 'Project navigation'}>
-				{previousProject && previousHref && (
-					<a class="project-navigation-link project-navigation-previous" href={previousHref}>
-						<span>{t('previousProject')} <span aria-hidden="true">←</span></span>
-						<strong>{lang === 'es' ? previousProject.title_es : previousProject.title_en}</strong>
-					</a>
-				)}
-				{nextProject && nextHref && (
-					<a class="project-navigation-link project-navigation-next" href={nextHref}>
-						<span>{t('nextProject')} <span aria-hidden="true">→</span></span>
-						<strong>{lang === 'es' ? nextProject.title_es : nextProject.title_en}</strong>
-					</a>
-				)}
-			</nav>
-		)}
-		<a class="back-link detail-back" href={projectsHref}>← {t('backToProjects')}</a>
+		<nav class="detail-footer-nav" aria-label={lang === 'es' ? 'Navegación de proyectos' : 'Project navigation'}>
+			<a class="back-link" href={projectsHref}>← {t('backToProjects')}</a>
+			{(previousProject || nextProject) && (
+				<div class="detail-footer-links">
+					{previousProject && previousHref && (
+						<a class="back-link" href={previousHref} title={lang === 'es' ? previousProject.title_es : previousProject.title_en}>
+							← {t('previousProject')}
+						</a>
+					)}
+					{nextProject && nextHref && (
+						<a class="back-link" href={nextHref} title={lang === 'es' ? nextProject.title_es : nextProject.title_en}>
+							{t('nextProject')} →
+						</a>
+					)}
+				</div>
+			)}
+		</nav>
 	</article>
 </BaseLayout>
+
+<script>
+	document.querySelectorAll<HTMLElement>('[data-detail-carousel]').forEach((carousel) => {
+		const track = carousel.querySelector<HTMLElement>('[data-carousel-track]');
+		const slides = Array.from(carousel.querySelectorAll<HTMLElement>('[data-carousel-slide]'));
+		const thumbs = Array.from(carousel.querySelectorAll<HTMLButtonElement>('[data-carousel-thumb]'));
+		const prevButton = carousel.querySelector<HTMLButtonElement>('[data-carousel-prev]');
+		const nextButton = carousel.querySelector<HTMLButtonElement>('[data-carousel-next]');
+		const currentLabel = carousel.querySelector<HTMLElement>('[data-carousel-current]');
+
+		if (!track || slides.length <= 1) return;
+
+		let activeIndex = 0;
+		let scrollFrame = 0;
+		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		const setActive = (index: number) => {
+			activeIndex = index;
+			if (currentLabel) currentLabel.textContent = String(index + 1);
+			thumbs.forEach((thumb, thumbIndex) => {
+				const isActive = thumbIndex === index;
+				thumb.classList.toggle('is-active', isActive);
+				thumb.setAttribute('aria-selected', isActive ? 'true' : 'false');
+			});
+		};
+
+		const goToSlide = (index: number) => {
+			const targetIndex = (index + slides.length) % slides.length;
+			setActive(targetIndex);
+			track.scrollTo({
+				left: targetIndex * track.clientWidth,
+				behavior: reducedMotion ? 'auto' : 'smooth',
+			});
+			thumbs[targetIndex]?.scrollIntoView({
+				behavior: reducedMotion ? 'auto' : 'smooth',
+				block: 'nearest',
+				inline: 'nearest',
+			});
+		};
+
+		prevButton?.addEventListener('click', () => goToSlide(activeIndex - 1));
+		nextButton?.addEventListener('click', () => goToSlide(activeIndex + 1));
+
+		thumbs.forEach((thumb, index) => {
+			thumb.addEventListener('click', () => goToSlide(index));
+		});
+
+		track.addEventListener('scroll', () => {
+			if (scrollFrame) cancelAnimationFrame(scrollFrame);
+			scrollFrame = requestAnimationFrame(() => {
+				if (!track.clientWidth) return;
+				const nextIndex = Math.round(track.scrollLeft / track.clientWidth);
+				if (nextIndex !== activeIndex && nextIndex >= 0 && nextIndex < slides.length) {
+					setActive(nextIndex);
+				}
+			});
+		}, { passive: true });
+
+		carousel.addEventListener('keydown', (event) => {
+			if (event.key === 'ArrowLeft') {
+				event.preventDefault();
+				goToSlide(activeIndex - 1);
+			} else if (event.key === 'ArrowRight') {
+				event.preventDefault();
+				goToSlide(activeIndex + 1);
+			}
+		});
+	});
+</script>

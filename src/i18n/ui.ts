@@ -42,6 +42,10 @@ const ui = {
 		downloadResume: 'Download résumé',
 		downloadCaseStudy: 'View case study PDF',
 		projectNotFound: 'Project not found.',
+		projectCarouselLabel: 'Project images',
+		projectCarouselPrevious: 'Previous image',
+		projectCarouselNext: 'Next image',
+		projectCarouselSelect: 'View image',
 	},
 	es: {
 		navProjects: 'Proyectos',
@@ -84,6 +88,10 @@ const ui = {
 		downloadResume: 'Descargar currículum',
 		downloadCaseStudy: 'Ver caso de estudio en PDF',
 		projectNotFound: 'No se encontró el proyecto.',
+		projectCarouselLabel: 'Imágenes del proyecto',
+		projectCarouselPrevious: 'Imagen anterior',
+		projectCarouselNext: 'Siguiente imagen',
+		projectCarouselSelect: 'Ver imagen',
 	},
 } satisfies Record<Locale, Record<string, string>>;
 

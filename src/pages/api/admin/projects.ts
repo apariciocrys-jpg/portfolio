@@ -62,6 +62,9 @@ function toProjectPayload(body: Record<string, unknown>): Omit<ProjectRow, 'id' 
 	const liveUrl = nullableUrl(body.live_url);
 	const displayOrder = requiredInteger(body.display_order);
 	const tags = body.tags;
+	const showLiveUrl = typeof body.show_live_url === 'boolean' ? body.show_live_url : true;
+	const showRepoUrl = typeof body.show_repo_url === 'boolean' ? body.show_repo_url : true;
+	const showPdfUrl = typeof body.show_pdf_url === 'boolean' ? body.show_pdf_url : true;
 
 	if (
 		!slug ||
@@ -104,6 +107,9 @@ function toProjectPayload(body: Record<string, unknown>): Omit<ProjectRow, 'id' 
 		pdf_url: pdfUrl,
 		repo_url: repoUrl,
 		live_url: liveUrl,
+		show_live_url: showLiveUrl,
+		show_repo_url: showRepoUrl,
+		show_pdf_url: showPdfUrl,
 		featured: body.featured,
 		is_visible: body.is_visible,
 		display_order: displayOrder,
