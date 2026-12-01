@@ -144,6 +144,21 @@ input {
 	color: var(--accent);
 }
 
+.site-nav > .admin-panel-link {
+	padding: 7px 10px;
+	border: 1px solid var(--line);
+	border-radius: 9px;
+	color: var(--ink);
+	font-size: 11px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.site-nav > .admin-panel-link:hover {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+
 .language-link {
 	padding-left: clamp(12px, 2vw, 24px);
 	border-left: 1px solid var(--line);
@@ -164,6 +179,11 @@ input {
 }
 
 .theme-checkbox:focus-visible + .site-nav .theme-switch {
+	outline: 2px solid var(--accent);
+	outline-offset: 4px;
+}
+
+.theme-checkbox:focus-visible + .theme-switch {
 	outline: 2px solid var(--accent);
 	outline-offset: 4px;
 }
@@ -352,6 +372,15 @@ input {
 	color: var(--vibrant-coral);
 }
 
+.monogram {
+    transform: rotate(0deg);
+	transform-origin: center center;
+}
+
+.monogram--inclined {
+    transform: rotate(-8deg);
+}
+
 .hero-avatar {
 	width: clamp(180px, 30vw, 310px);
 	aspect-ratio: 1;
@@ -415,10 +444,23 @@ input {
 	margin-bottom: 43px;
 }
 
+.row-reverse {
+	flex-direction: row-reverse !important;
+	justify-content: end !important;
+	justify-items: end !important;
+	justify-content: space-between !important;
+}
+
 .section-heading-aside {
 	display: flex;
 	align-items: end;
 	gap: 18px;
+}
+
+.section-heading-left {
+	display:flex;
+	flex-direction: row;
+	align-items: center;
 }
 
 .section-heading .eyebrow {
@@ -432,10 +474,18 @@ input {
 }
 
 .section-heading-number {
-	color: var(--accent);
+	color: var(--accent-soft);
 	font-family: "Fira Code", monospace;
-	font-size: 10px;
-	font-variant-numeric: tabular-nums;
+	font-size: clamp(45px, 8vw, 100px);
+	font-weight: 400;
+	letter-spacing: -0.1em;
+	line-height: 0.4;
+	user-select: none;
+	margin-right: 15px;
+}
+
+.section-heading-titles {
+	
 }
 
 .heading-count {
@@ -883,7 +933,7 @@ input {
 }
 
 .contact-number {
-	color: var(--surface);
+	color: var(--accent-soft);
 	font-family: "Fira Code", monospace;
 	font-size: clamp(180px, 32vw, 400px);
 	font-weight: 400;
@@ -1449,6 +1499,10 @@ input {
 
 	.site-nav > a:nth-child(1),
 	.site-nav > a:nth-child(3) {
+		display: none;
+	}
+
+	.site-nav-admin > a:nth-child(4) {
 		display: none;
 	}
 

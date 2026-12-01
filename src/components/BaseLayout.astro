@@ -8,9 +8,10 @@ interface Props {
 	lang: Locale;
 	title: string;
 	description: string;
+	adminAuthenticated?: boolean;
 }
 
-const { lang, title, description } = Astro.props;
+const { lang, title, description, adminAuthenticated = false } = Astro.props;
 const t = useTranslations(lang);
 const otherLocale: Locale = lang === 'en' ? 'es' : 'en';
 const routePath = Astro.url.pathname
@@ -52,11 +53,11 @@ const homeHref = getRelativeLocaleUrl(lang);
 		<div class="site-shell">
 			<header class="site-header">
 				<a class="wordmark" href={homeHref} aria-label="Home">
-					<span class="wordmark-mark">CA</span>
+					<span class="wordmark-mark"><img src="/favicon.svg" width="40px" height="40px" class="monogram" alt="CA Monogram"></span>
 					<span class="wordmark-name">Crysthel Aparicio<span class="wordmark-dot">.</span></span>
 				</a>
 				<input class="theme-checkbox" type="checkbox" id="theme-toggle" />
-				<nav class="site-nav" aria-label={lang === 'es' ? 'Navegación principal' : 'Main navigation'}>
+				<nav class:list={['site-nav', { 'site-nav-admin': adminAuthenticated }]} aria-label={lang === 'es' ? 'Navegación principal' : 'Main navigation'}>
 					<a href={`${homeHref}#projects`}>{t('navProjects')}</a>
 					<a href={`${homeHref}#certifications`}>{t('navCertifications')}</a>
 					<a href={`${homeHref}#about`}>{t('navAbout')}</a>
@@ -75,6 +76,7 @@ const homeHref = getRelativeLocaleUrl(lang);
 						<span class="theme-label-light">{t('themeDark')}</span>
 						<span class="theme-label-dark">{t('themeLight')}</span>
 					</label>
+					{adminAuthenticated && <a class="admin-panel-link" href="/admin">Admin panel</a>}
 				</nav>
 			</header>
 			<main id="main-content">
@@ -101,7 +103,7 @@ const homeHref = getRelativeLocaleUrl(lang);
 				</div>
 			</dialog>
 			<footer class="site-footer">
-				<a class="footer-mark" href={homeHref}>CA<span>.</span></a>
+				<a class="footer-mark" href={homeHref}><img src="/favicon.svg" width="40px" height="40px" class="monogram" alt="CA Monogram"></a>
 				<p>{t('footerNote')}</p>
 				<a class="back-to-top" href="#main-content">{lang === 'es' ? 'Volver arriba ↑' : 'Back to top ↑'}</a>
 			</footer>

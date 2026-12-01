@@ -1,6 +1,7 @@
 .admin-shell {
-	width: min(calc(100% - 36px), 1120px);
-	margin: 0 auto;
+	--admin-shell-x-margin: 175px;
+	width: calc(100% - calc(var(--admin-shell-x-margin)*2));
+	margin: 0 var(--admin-shell-x-margin);
 	padding: 42px 0 90px;
 }
 
@@ -30,7 +31,19 @@
 	color: var(--vibrant-coral);
 }
 
-.admin-session {
+.admin-header-brand {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+}
+
+.admin-brand-labels {
+	display: flex;
+	flex-direction: column;
+}
+
+.admin-session,
+.admin-email {
 	color: var(--muted);
 	font-size: 12px;
 }
@@ -63,6 +76,40 @@
 	font-size: 13px;
 }
 
+.admin-tabs {
+	display: flex;
+	gap: 8px;
+	overflow-x: auto;
+	margin-bottom: 14px;
+	border-bottom: 1px solid var(--line);
+}
+
+.admin-tab {
+	min-height: 46px;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	flex: 0 0 auto;
+	padding: 0 14px;
+	border: 0;
+	border-bottom: 2px solid transparent;
+	background: transparent;
+	color: var(--muted);
+	cursor: pointer;
+	font: inherit;
+	font-size: 12px;
+}
+
+.admin-tab[aria-selected="true"] {
+	border-bottom-color: var(--cerulean);
+	color: var(--ink);
+}
+
+.admin-tab:focus-visible {
+	outline: 2px solid var(--cerulean);
+	outline-offset: -2px;
+}
+
 .admin-section {
 	margin: 0 0 18px;
 	border: 1px solid var(--line);
@@ -71,7 +118,37 @@
 	box-shadow: var(--shadow-soft);
 }
 
-.admin-section > summary,
+.admin-section[hidden] {
+	display: none;
+}
+
+.admin-profile-panel {
+	padding: 0 20px 20px;
+}
+
+.admin-profile-panel > .admin-panel-title {
+	padding: 18px 0;
+}
+
+.admin-profile-title-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding-right: 0;
+}
+
+.admin-profile-title-row .admin-panel-title {
+	padding-inline: 0;
+}
+
+.admin-panel-title {
+	margin: 0;
+	padding: 18px 20px;
+	font-size: 16px;
+	font-weight: 500;
+}
+
 .admin-record > summary {
 	display: flex;
 	align-items: center;
@@ -95,9 +172,9 @@
 	place-items: center;
 	border-radius: 12px;
 	background: var(--accent-soft);
-	color: var(--cerulean);
+	color: var(--vibrant-coral);
 	font-family: "Fira Code", monospace;
-	font-size: 10px;
+	font-size: 16px;
 }
 
 .admin-record {
@@ -110,6 +187,69 @@
 .admin-record > summary {
 	padding: 14px 16px;
 	font-size: 13px;
+}
+
+.admin-record-title {
+	min-width: 0;
+	flex: 1;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.admin-record-actions {
+	margin-left: auto;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.admin-icon-button {
+	width: 32px;
+	height: 32px;
+	display: inline-grid;
+	flex: 0 0 auto;
+	place-items: center;
+	padding: 0;
+	border: 1px solid var(--line);
+	border-radius: 50%;
+	background: var(--surface);
+	color: var(--muted);
+	cursor: pointer;
+}
+
+.admin-icon-button svg {
+	width: 16px;
+	height: 16px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.admin-reorder-handle svg {
+	fill: currentColor;
+	stroke: none;
+}
+
+.admin-icon-button:hover {
+	border-color: var(--cerulean);
+	color: var(--cerulean);
+}
+
+.admin-icon-button-danger:hover {
+	border-color: var(--vibrant-coral);
+	color: var(--vibrant-coral);
+}
+
+.admin-record-dragging {
+	opacity: 0.55;
+}
+
+.admin-record-drag-over {
+	border-color: var(--cerulean);
+	box-shadow: 0 0 0 2px rgb(0 129 167 / 12%);
 }
 
 .admin-record > .admin-form {
@@ -127,6 +267,10 @@
 .admin-form {
 	display: grid;
 	gap: 22px;
+}
+
+.admin-form[hidden] {
+	display: none;
 }
 
 .admin-field-grid {
@@ -446,12 +590,22 @@
 
 .admin-login-card {
 	width: min(100%, 420px);
+	position: relative;
 	margin: min(12vh, 120px) auto;
 	padding: clamp(24px, 6vw, 42px);
 	border: 1px solid var(--line);
 	border-radius: 18px;
 	background: var(--card);
 	box-shadow: var(--shadow-raised);
+}
+
+.admin-login-top-buttons {
+	position: absolute;
+	top: clamp(24px, 6vw, 42px);
+	right: clamp(24px, 6vw, 42px);
+	z-index: 1;
+	display: flex;
+	justify-content: end;
 }
 
 .admin-login-top {
@@ -506,6 +660,14 @@
 
 	.admin-social-row .admin-button {
 		justify-self: start;
+	}
+
+	.admin-profile-title-row {
+		align-items: flex-end;
+	}
+
+	.admin-record > summary {
+		gap: 8px;
 	}
 
 	.admin-form-footer {

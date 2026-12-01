@@ -14,39 +14,35 @@ const coverImage = project?.cover_image_url ?? '';
 <form class="admin-form" data-record-form data-resource="projects" data-record-id={project?.id}>
 	{project && <input type="hidden" name="id" value={project.id} />}
 	<div class="admin-field-grid">
-		<label>Slug<input name="slug" required value={project?.slug ?? ''} placeholder="project-slug" /></label>
-		<label>Display order<input name="display_order" type="number" step="1" required value={project?.display_order ?? 0} /></label>
-		<label>Title — English<input name="title_en" required value={project?.title_en ?? ''} /></label>
-		<label>Title — Spanish<input name="title_es" required value={project?.title_es ?? ''} /></label>
-		<label class="admin-field-full">Summary — English<textarea name="summary_en" rows="2" required>{project?.summary_en ?? ''}</textarea></label>
-		<label class="admin-field-full">Summary — Spanish<textarea name="summary_es" rows="2" required>{project?.summary_es ?? ''}</textarea></label>
-		<label class="admin-field-full">Description — English <span class="admin-help">(separate paragraphs with blank lines; use ## for section headings)</span><textarea name="description_en" rows="6">{project?.description_en ?? ''}</textarea></label>
-		<label class="admin-field-full">Description — Spanish <span class="admin-help">(separate paragraphs with blank lines; use ## for section headings)</span><textarea name="description_es" rows="6">{project?.description_es ?? ''}</textarea></label>
-		<label class="admin-field-full">Tags <span class="admin-help">(comma-separated)</span><input name="tags" value={project?.tags.join(', ') ?? ''} /></label>
-		<label>Live demo URL<input name="live_url" type="url" value={project?.live_url ?? ''} /></label>
-		<label>Repository URL<input name="repo_url" type="url" value={project?.repo_url ?? ''} /></label>
-		<label class="admin-checkbox">
-			<input name="featured" type="checkbox" checked={project?.featured ?? false} />
-			<span>Featured <span class="admin-help">(included in the featured count on the public homepage)</span></span>
-		</label>
-		<label class="admin-checkbox"><input name="is_visible" type="checkbox" checked={project?.is_visible ?? true} /> Show on public site</label>
+		<label><span data-i18n="slug">Slug</span><input name="slug" required value={project?.slug ?? ''} placeholder="project-slug" /></label>
+		<label><span data-i18n="displayOrder">Display order</span><input name="display_order" type="number" step="1" required value={project?.display_order ?? 0} /></label>
+		<label><span data-i18n="titleEnglish">Title — English</span><input name="title_en" required value={project?.title_en ?? ''} /></label>
+		<label><span data-i18n="titleSpanish">Title — Spanish</span><input name="title_es" required value={project?.title_es ?? ''} /></label>
+		<label class="admin-field-full"><span data-i18n="summaryEnglish">Summary — English</span><textarea name="summary_en" rows="2" required>{project?.summary_en ?? ''}</textarea></label>
+		<label class="admin-field-full"><span data-i18n="summarySpanish">Summary — Spanish</span><textarea name="summary_es" rows="2" required>{project?.summary_es ?? ''}</textarea></label>
+		<label class="admin-field-full"><span data-i18n="descriptionEnglish">Description — English</span> <span class="admin-help" data-i18n="separateParagraphs">(separate paragraphs with blank lines; use ## for section headings)</span><textarea name="description_en" rows="6">{project?.description_en ?? ''}</textarea></label>
+		<label class="admin-field-full"><span data-i18n="descriptionSpanish">Description — Spanish</span> <span class="admin-help" data-i18n="separateParagraphs">(separate paragraphs with blank lines; use ## for section headings)</span><textarea name="description_es" rows="6">{project?.description_es ?? ''}</textarea></label>
+		<label class="admin-field-full"><span data-i18n="tags">Tags</span> <span class="admin-help" data-i18n="commaSeparated">(comma-separated)</span><input name="tags" value={project?.tags.join(', ') ?? ''} /></label>
+		<label><span data-i18n="liveDemoUrl">Live demo URL</span><input name="live_url" type="url" value={project?.live_url ?? ''} /></label>
+		<label><span data-i18n="repositoryUrl">Repository URL</span><input name="repo_url" type="url" value={project?.repo_url ?? ''} /></label>
+		<label class="admin-checkbox"><input name="is_visible" type="checkbox" checked={project?.is_visible ?? true} /> <span data-i18n="showOnPublicSite">Show on public site</span></label>
 		<div class="admin-switch-group admin-field-full">
-			<span class="admin-switch-heading">Project action buttons</span>
+			<span class="admin-switch-heading" data-i18n="projectActionButtons">Project action buttons</span>
 			<div class="admin-switch-row">
 				<label class="admin-switch">
 					<input name="show_live_url" type="checkbox" role="switch" checked={project?.show_live_url ?? true} />
 					<span class="admin-switch-track" aria-hidden="true"></span>
-					<span>Show "Go to site" button</span>
+					<span data-i18n="showGoToSiteButton">Show "Go to site" button</span>
 				</label>
 				<label class="admin-switch">
 					<input name="show_repo_url" type="checkbox" role="switch" checked={project?.show_repo_url ?? true} />
 					<span class="admin-switch-track" aria-hidden="true"></span>
-					<span>Show "Source code" button</span>
+					<span data-i18n="showSourceCodeButton">Show "Source code" button</span>
 				</label>
 				<label class="admin-switch">
 					<input name="show_pdf_url" type="checkbox" role="switch" checked={project?.show_pdf_url ?? true} />
 					<span class="admin-switch-track" aria-hidden="true"></span>
-					<span>Show "Case study PDF" button</span>
+					<span data-i18n="showCaseStudyPdfButton">Show "Case study PDF" button</span>
 				</label>
 			</div>
 		</div>
@@ -54,7 +50,7 @@ const coverImage = project?.cover_image_url ?? '';
 
 	<div class="admin-field-grid admin-media-grid">
 		<div class="admin-media-field admin-field-full">
-			<label for={`upload-project-images-${project?.id ?? 'new-project'}`}>Project images <span class="admin-help">(up to 10, max 10 MB each; choose one as the cover)</span></label>
+			<label for={`upload-project-images-${project?.id ?? 'new-project'}`}><span data-i18n="projectImages">Project images</span> <span class="admin-help" data-i18n="projectImagesHelp">(up to 10, max 10 MB each; choose one as the cover)</span></label>
 			<input
 				id={`upload-project-images-${project?.id ?? 'new-project'}`}
 				type="file"
@@ -69,15 +65,16 @@ const coverImage = project?.cover_image_url ?? '';
 				{projectImages.map((url, index) => (
 					<div class="admin-project-image" data-project-image-row data-image-url={url}>
 						<img src={url} alt={`Project image ${index + 1}`} loading="lazy" />
-						<label><input type="radio" name={`cover-image-${project?.id ?? 'new-project'}`} value={url} checked={url === coverImage} data-project-cover-choice /> Cover</label>
-						<button class="admin-button admin-button-muted" type="button" data-remove-project-image>Remove image</button>
+						<label><input type="radio" name={`cover-image-${project?.id ?? 'new-project'}`} value={url} checked={url === coverImage} data-project-cover-choice /> <span data-i18n="cover">Cover</span></label>
+						<button class="admin-button admin-button-muted" type="button" data-remove-project-image data-i18n="removeImage">Remove image</button>
 					</div>
 				))}
 			</div>
-			<p class="admin-help" data-project-image-message>Existing images stay unless removed. Newly selected images are added to the gallery.</p>
+			<p class="admin-help" data-project-image-message data-i18n="existingImagesHelp">Existing images stay unless removed. Newly selected images are added to the gallery.</p>
 		</div>
 		<MediaField
 			label="Demo video"
+			labelKey="demoVideo"
 			field="video_url"
 			bucket="portfolio-videos"
 			accept="video/mp4,video/webm,video/quicktime"
@@ -88,6 +85,7 @@ const coverImage = project?.cover_image_url ?? '';
 		/>
 		<MediaField
 			label="Case-study PDF"
+			labelKey="caseStudyPdf"
 			field="pdf_url"
 			bucket="portfolio-pdfs"
 			accept="application/pdf"
@@ -101,8 +99,8 @@ const coverImage = project?.cover_image_url ?? '';
 	<div class="admin-form-footer">
 		<p class="admin-form-message" aria-live="polite"></p>
 		<div class="admin-form-actions">
-			{project && <button class="admin-button admin-button-danger" type="button" data-delete-record>Delete project</button>}
-			<button class="admin-button admin-button-primary" type="submit">{project ? 'Save project' : 'Create project'}</button>
+			{project && <button class="admin-button admin-button-danger" type="button" data-delete-record data-i18n="deleteProject">Delete project</button>}
+			<button class="admin-button admin-button-primary" type="submit" data-i18n={project ? 'saveProject' : 'createProject'}>{project ? 'Save project' : 'Create project'}</button>
 		</div>
 	</div>
 </form>

@@ -8,8 +8,10 @@ export type ProfileRow = {
 	name: string;
 	role_en: string;
 	role_es: string;
-	bio_en: string;
-	bio_es: string;
+	hero_bio_en: string;
+	hero_bio_es: string;
+	about_en: string;
+	about_es: string;
 	hero_note_en: string;
 	hero_note_es: string;
 	location: string;
@@ -39,7 +41,6 @@ export type ProjectRow = {
 	show_live_url: boolean;
 	show_repo_url: boolean;
 	show_pdf_url: boolean;
-	featured: boolean;
 	is_visible: boolean;
 	display_order: number;
 	created_at: string;

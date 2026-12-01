@@ -8,6 +8,7 @@ import ProfileEditor from '../../components/admin/ProfileEditor.astro';
 import ProjectEditor from '../../components/admin/ProjectEditor.astro';
 import CertificationEditor from '../../components/admin/CertificationEditor.astro';
 import type { CertificationRow, ProfileRow, ProjectRow } from '../../lib/supabase/database.types';
+import { useTranslations } from '../../i18n/ui';
 
 const supabase = Astro.locals.supabase;
 const { data: authData, error: authError } = await supabase.auth.getUser();
@@ -35,6 +36,8 @@ if (user) {
 	projects = projectsResult.data;
 	certifications = certificationsResult.data;
 }
+
+const t = useTranslations('en');
 ---
 
 <!doctype html>
@@ -54,7 +57,7 @@ if (user) {
 			href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap"
 			rel="stylesheet"
 		/>
-		<title>{user ? 'Portfolio manager' : 'Sign in'}</title>
+		<title data-i18n-title={user ? 'portfolioManager' : 'signIn'}>{user ? 'Portfolio manager' : 'Sign in'}</title>
 	</head>
 	<body>
 		<main
@@ -65,71 +68,121 @@ if (user) {
 			{user ? (
 				<>
 					<header class="admin-header">
-						<a class="admin-brand" href="/admin">Portfolio manager<span>.</span></a>
+						<div class="admin-header-brand">
+							<a class="footer-mark" href="/admin"><img src="/favicon.svg" width="64px" height="64px" class="monogram" alt="CA Monogram"></a>
+							<div class="admin-brand-labels">
+								<a class="admin-brand" href="/admin"><span data-i18n="portfolioManager">Portfolio manager</span><span>.</span></a>
+								<span class="admin-email">{user.email}</span>
+							</div>
+						</div>
 						<div class="admin-session">
-							<span>{user.email}</span>
-							<button class="admin-button admin-button-muted" type="button" data-admin-theme-toggle>Dark mode</button>
-							<button class="admin-button admin-button-muted" type="button" data-sign-out>Sign out</button>
+							<input class="theme-checkbox" type="checkbox" id="theme-toggle" />
+							<label class="theme-switch" for="theme-toggle">
+								<span class="theme-icon" aria-hidden="true">◐</span>
+								<span class="theme-label-light" data-i18n="themeDark">{t('themeDark')}</span>
+								<span class="theme-label-dark" data-i18n="themeLight">{t('themeLight')}</span>
+							</label>
+							<button class="admin-button admin-button-muted" type="button" data-admin-language-toggle aria-label="Language: Español" data-i18n-attr="aria-label:languageSwitchLabel" data-i18n="switchLanguage">Español</button>
+							<a class="admin-button admin-button-muted" href="/" data-i18n="seePortfolio">See portfolio</a>
+							<button class="admin-button admin-button-muted" type="button" data-sign-out data-i18n="signOut">Sign out</button>
 							<p class="admin-form-message" data-admin-status aria-live="polite"></p>
 						</div>
 					</header>
 					<div class="admin-intro">
-						<p class="admin-kicker">Private workspace</p>
-						<h1>Manage your portfolio</h1>
-						<p>Changes are published immediately to the English and Spanish portfolio.</p>
+						<p class="admin-kicker" data-i18n="privateWorkspace">Private workspace</p>
+						<h1 data-i18n="managePortfolio">Manage your portfolio</h1>
+						<p data-i18n="changesPublished">Changes are published immediately to the English and Spanish portfolio.</p>
 					</div>
 
-					<details class="admin-section" open>
-						<summary>About / Profile</summary>
-						<ProfileEditor profile={profile} />
-					</details>
+					<div class="admin-tabs" role="tablist" aria-label="Portfolio sections" data-i18n-attr="aria-label:portfolioSections">
+						<button class="admin-tab" id="contact-tab" type="button" role="tab" aria-selected="true" aria-controls="contact-panel" tabindex="0" data-admin-tab="contact-panel"><span data-i18n="contactInformation">Contact Information</span></button>
+						<button class="admin-tab" id="about-tab" type="button" role="tab" aria-selected="false" aria-controls="about-panel" tabindex="-1" data-admin-tab="about-panel"><span data-i18n="aboutMe">About Me</span></button>
+						<button class="admin-tab" id="projects-tab" type="button" role="tab" aria-selected="false" aria-controls="projects-panel" tabindex="-1" data-admin-tab="projects-panel"><span data-i18n="projects">Projects</span> <span class="admin-count">{projects.length}</span></button>
+						<button class="admin-tab" id="certifications-tab" type="button" role="tab" aria-selected="false" aria-controls="certifications-panel" tabindex="-1" data-admin-tab="certifications-panel"><span data-i18n="certifications">Certifications</span> <span class="admin-count">{certifications.length}</span></button>
+					</div>
 
-					<details class="admin-section" open>
-						<summary>Projects <span class="admin-count">{projects.length}</span></summary>
+					<ProfileEditor profile={profile} />
+
+					<section class="admin-section" id="projects-panel" role="tabpanel" aria-labelledby="projects-tab" tabindex="0" hidden>
+						<h2 class="admin-panel-title" data-i18n="projects">Projects</h2>
 						<div class="admin-record-list">
 							{projects.map((project) => (
-								<details class="admin-record">
-									<summary>{project.title_en}</summary>
+								<details class="admin-record" data-record-resource="projects" data-record-id={project.id}>
+									<summary>
+										<span class="admin-record-title">{project.title_en}</span>
+										<span class="admin-record-actions">
+											<button class="admin-icon-button" type="button" data-toggle-visible={String(project.is_visible)} aria-label={project.is_visible ? 'Hide project' : 'Show project'} data-i18n-attr={project.is_visible ? 'aria-label:hideProject' : 'aria-label:showProject'}>
+												<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/>{project.is_visible ? null : <path data-eye-slash d="M3 3l18 18"/>}</svg>
+											</button>
+											<button class="admin-icon-button admin-icon-button-danger" type="button" data-delete-record aria-label="Delete project" data-i18n-attr="aria-label:deleteProject">
+												<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V3h8v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/></svg>
+											</button>
+											<button class="admin-icon-button admin-reorder-handle" type="button" draggable="true" aria-label="Reorder project" data-i18n-attr="aria-label:reorderProject">
+												<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="6" r="1"/><circle cx="16" cy="6" r="1"/><circle cx="8" cy="12" r="1"/><circle cx="16" cy="12" r="1"/><circle cx="8" cy="18" r="1"/><circle cx="16" cy="18" r="1"/></svg>
+											</button>
+										</span>
+									</summary>
 									<ProjectEditor project={project} />
 								</details>
 							))}
 							<details class="admin-record admin-new-record">
-								<summary>Create a project</summary>
+								<summary data-i18n="createAProject">Create a project</summary>
 								<ProjectEditor project={null} />
 							</details>
 						</div>
-					</details>
+					</section>
 
-					<details class="admin-section" open>
-						<summary>Certifications <span class="admin-count">{certifications.length}</span></summary>
+					<section class="admin-section" id="certifications-panel" role="tabpanel" aria-labelledby="certifications-tab" tabindex="0" hidden>
+						<h2 class="admin-panel-title" data-i18n="certifications">Certifications</h2>
 						<div class="admin-record-list">
 							{certifications.map((certification) => (
-								<details class="admin-record">
-									<summary>{certification.title_en} — {certification.issuer}</summary>
+								<details class="admin-record" data-record-resource="certifications" data-record-id={certification.id}>
+									<summary>
+										<span class="admin-record-title">{certification.title_en} — {certification.issuer}</span>
+										<span class="admin-record-actions">
+											<button class="admin-icon-button" type="button" data-toggle-visible={String(certification.is_visible)} aria-label={certification.is_visible ? 'Hide certification' : 'Show certification'} data-i18n-attr={certification.is_visible ? 'aria-label:hideCertification' : 'aria-label:showCertification'}>
+												<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/>{certification.is_visible ? null : <path data-eye-slash d="M3 3l18 18"/>}</svg>
+											</button>
+											<button class="admin-icon-button admin-icon-button-danger" type="button" data-delete-record aria-label="Delete certification" data-i18n-attr="aria-label:deleteCertification">
+												<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V3h8v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/></svg>
+											</button>
+											<button class="admin-icon-button admin-reorder-handle" type="button" draggable="true" aria-label="Reorder certification" data-i18n-attr="aria-label:reorderCertification">
+												<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="6" r="1"/><circle cx="16" cy="6" r="1"/><circle cx="8" cy="12" r="1"/><circle cx="16" cy="12" r="1"/><circle cx="8" cy="18" r="1"/><circle cx="16" cy="18" r="1"/></svg>
+											</button>
+										</span>
+									</summary>
 									<CertificationEditor certification={certification} />
 								</details>
 							))}
 							<details class="admin-record admin-new-record">
-								<summary>Add a certification</summary>
+								<summary data-i18n="addCertification">Add a certification</summary>
 								<CertificationEditor certification={null} />
 							</details>
 						</div>
-					</details>
+					</section>
 				</>
 			) : (
 				<section class="admin-login-card" aria-labelledby="login-title">
 					<div class="admin-login-top">
-						<a class="admin-brand" href="/">CA<span>.</span></a>
-						<button class="admin-button admin-button-muted" type="button" data-admin-theme-toggle>Dark mode</button>
+						<a class="admin-brand" href="/"><img src="/favicon.svg" width="" height="" class="monogram monogram--inclined" alt="CA Monogram"></a>
 					</div>
-					<p class="admin-kicker">Private workspace</p>
-					<h1 id="login-title">Sign in</h1>
-					<p>Use the account created for this portfolio.</p>
+					<div class="admin-login-top-buttons">
+						<input class="theme-checkbox" type="checkbox" id="theme-toggle" />
+						<label class="theme-switch" for="theme-toggle">
+							<span class="theme-icon" aria-hidden="true">◐</span>
+							<span class="theme-label-light" data-i18n="themeDark">{t('themeDark')}</span>
+							<span class="theme-label-dark" data-i18n="themeLight">{t('themeLight')}</span>
+						</label>
+						<button class="admin-button admin-button-muted" type="button" data-admin-language-toggle aria-label="Language: Español" data-i18n-attr="aria-label:languageSwitchLabel" data-i18n="switchLanguage">Español</button>
+					</div>
+					<p class="admin-kicker" data-i18n="privateWorkspace">Private workspace</p>
+					<h1 id="login-title" data-i18n="signIn">Sign in</h1>
+					<p data-i18n="usePortfolioAccount">Use the account created for this portfolio.</p>
 					<form class="admin-login-form" data-login-form>
-						<label>Email<input name="email" type="email" autocomplete="username" required /></label>
-						<label>Password<input name="password" type="password" autocomplete="current-password" required /></label>
+						<label><span data-i18n="email">Email</span><input name="email" type="email" autocomplete="username" required /></label>
+						<label><span data-i18n="password">Password</span><input name="password" type="password" autocomplete="current-password" required /></label>
 						<p class="admin-form-message" aria-live="polite"></p>
-						<button class="admin-button admin-button-primary" type="submit">Sign in</button>
+						<button class="admin-button admin-button-primary" type="submit" data-i18n="signIn">Sign in</button>
 					</form>
 				</section>
 			)}
@@ -138,24 +191,25 @@ if (user) {
 		<dialog class="admin-confirm-dialog" data-confirm-dialog aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-description">
 			<div class="admin-confirm-card">
 				<div class="admin-confirm-header">
-					<span class="admin-kicker">Confirm deletion</span>
-					<button class="admin-confirm-close" type="button" data-confirm-cancel aria-label="Close confirmation">
+					<span class="admin-kicker" data-i18n="confirmDeletion">Confirm deletion</span>
+					<button class="admin-confirm-close" type="button" data-confirm-cancel aria-label="Close confirmation" data-i18n-attr="aria-label:closeConfirmation">
 						<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
 							<path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
 						</svg>
 					</button>
 				</div>
-				<h2 id="confirm-dialog-title">Delete this record?</h2>
-				<p id="confirm-dialog-description" data-confirm-message>This action cannot be undone.</p>
+				<h2 id="confirm-dialog-title" data-i18n="deleteRecordQuestion">Delete this record?</h2>
+				<p id="confirm-dialog-description" data-confirm-message data-i18n="undoNotPossible">This action cannot be undone.</p>
 				<div class="admin-confirm-actions">
-					<button class="admin-button admin-button-muted" type="button" data-confirm-cancel>Cancel</button>
-					<button class="admin-button admin-button-danger" type="button" data-confirm-accept>Delete</button>
+					<button class="admin-button admin-button-muted" type="button" data-confirm-cancel data-i18n="cancel">Cancel</button>
+					<button class="admin-button admin-button-danger" type="button" data-confirm-accept data-i18n="delete">Delete</button>
 				</div>
 			</div>
 		</dialog>
 
 		<script>
 			import { createBrowserClient } from '@supabase/ssr';
+			import { adminTranslations } from '../../i18n/admin';
 
 			const adminShell = document.querySelector<HTMLElement>('.admin-shell');
 			const supabaseUrl = adminShell?.dataset.supabaseUrl;
@@ -167,29 +221,100 @@ if (user) {
 
 			const supabase = createBrowserClient(supabaseUrl, supabaseAnonKey);
 
-			const themeRoot = document.documentElement;
-			const themeButtons = document.querySelectorAll<HTMLButtonElement>('[data-admin-theme-toggle]');
-			const syncThemeButtons = () => {
-				const isDark = themeRoot.dataset.theme === 'dark';
-				themeButtons.forEach((button) => {
-					button.textContent = isDark ? 'Light mode' : 'Dark mode';
-					button.setAttribute('aria-pressed', String(isDark));
+			type AdminLocale = keyof typeof adminTranslations;
+			type AdminTranslationKey = keyof typeof adminTranslations.en;
+			let adminLocale: AdminLocale = localStorage.getItem('portfolio-language') === 'es' ? 'es' : 'en';
+
+			function isAdminTranslationKey(key: string): key is AdminTranslationKey {
+				return key in adminTranslations.en;
+			}
+
+			function translateAdmin(key: string, values: Record<string, string> = {}): string {
+				if (!isAdminTranslationKey(key)) throw new Error(`Missing admin translation: ${key}`);
+				return Object.entries(values).reduce(
+					(message, [name, value]) => message.replaceAll(`{${name}}`, value),
+					adminTranslations[adminLocale][key],
+				);
+			}
+
+			function applyAdminLanguage() {
+				document.documentElement.lang = adminLocale;
+				document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((element) => {
+					const key = element.dataset.i18n;
+					if (key) element.textContent = translateAdmin(key);
 				});
-			};
-			syncThemeButtons();
-			themeButtons.forEach((button) => {
+				document.querySelectorAll<HTMLElement>('[data-i18n-attr]').forEach((element) => {
+					for (const entry of (element.dataset.i18nAttr ?? '').split(',')) {
+						const [attribute, key] = entry.split(':');
+						if (attribute && key) element.setAttribute(attribute, translateAdmin(key));
+					}
+				});
+				document.querySelectorAll<HTMLTitleElement>('[data-i18n-title]').forEach((element) => {
+					const key = element.dataset.i18nTitle;
+					if (key) element.textContent = translateAdmin(key);
+				});
+			}
+
+			applyAdminLanguage();
+			document.querySelectorAll<HTMLButtonElement>('[data-admin-language-toggle]').forEach((button) => {
 				button.addEventListener('click', () => {
-					const theme = themeRoot.dataset.theme === 'dark' ? 'light' : 'dark';
+					adminLocale = adminLocale === 'en' ? 'es' : 'en';
+					localStorage.setItem('portfolio-language', adminLocale);
+					applyAdminLanguage();
+				});
+			});
+
+			const themeRoot = document.documentElement;
+			const themeToggle = document.querySelector<HTMLInputElement>('#theme-toggle');
+			if (themeToggle) {
+				themeToggle.checked = themeRoot.dataset.theme === 'dark';
+				themeToggle.addEventListener('change', () => {
+					const theme = themeToggle.checked ? 'dark' : 'light';
 					themeRoot.dataset.theme = theme;
 					localStorage.setItem('portfolio-theme', theme);
 					document.querySelector('meta[name="theme-color"]')?.setAttribute(
 						'content',
 						theme === 'dark' ? '#10252b' : '#fdfcdc',
 					);
-					syncThemeButtons();
+				});
+			}
+			const adminTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-admin-tab]'));
+			const profileForm = document.querySelector<HTMLFormElement>('[data-admin-profile-form]');
+			const activeAdminTabKey = 'portfolio-admin-active-tab';
+			const activateAdminTab = (tab: HTMLButtonElement) => {
+				const activePanelId = tab.dataset.adminTab;
+				if (profileForm) profileForm.hidden = activePanelId !== 'contact-panel' && activePanelId !== 'about-panel';
+				adminTabs.forEach((candidate) => {
+					const selected = candidate === tab;
+					candidate.setAttribute('aria-selected', String(selected));
+					candidate.tabIndex = selected ? 0 : -1;
+					const panelId = candidate.dataset.adminTab;
+					const panel = panelId ? document.getElementById(panelId) : null;
+					if (panel) panel.hidden = !selected;
+				});
+				if (activePanelId) sessionStorage.setItem(activeAdminTabKey, activePanelId);
+			};
+
+			const savedAdminTabPanel = sessionStorage.getItem(activeAdminTabKey);
+			const savedAdminTab = savedAdminTabPanel
+				? adminTabs.find((tab) => tab.dataset.adminTab === savedAdminTabPanel)
+				: null;
+			activateAdminTab(savedAdminTab ?? adminTabs[0]);
+			adminTabs.forEach((tab, index) => {
+				tab.addEventListener('click', () => activateAdminTab(tab));
+				tab.addEventListener('keydown', (event) => {
+					let nextIndex: number | null = null;
+					if (event.key === 'ArrowRight') nextIndex = (index + 1) % adminTabs.length;
+					if (event.key === 'ArrowLeft') nextIndex = (index - 1 + adminTabs.length) % adminTabs.length;
+					if (event.key === 'Home') nextIndex = 0;
+					if (event.key === 'End') nextIndex = adminTabs.length - 1;
+					if (nextIndex === null) return;
+					event.preventDefault();
+					const nextTab = adminTabs[nextIndex];
+					activateAdminTab(nextTab);
+					nextTab.focus();
 				});
 			});
-
 			const loginForm = document.querySelector<HTMLFormElement>('[data-login-form]');
 			loginForm?.addEventListener('submit', async (event) => {
 				event.preventDefault();
@@ -203,9 +328,13 @@ if (user) {
 				try {
 					const { error } = await supabase.auth.signInWithPassword({ email, password });
 					if (error) throw error;
+					const activeAdminTab = adminTabs.find((tab) => tab.getAttribute('aria-selected') === 'true');
+					if (activeAdminTab?.dataset.adminTab) {
+						sessionStorage.setItem(activeAdminTabKey, activeAdminTab.dataset.adminTab);
+					}
 					window.location.reload();
 				} catch (error) {
-					if (message) message.textContent = error instanceof Error ? error.message : 'Sign in failed.';
+					if (message) message.textContent = error instanceof Error ? error.message : translateAdmin('signInFailed');
 					if (button) button.disabled = false;
 				}
 			});
@@ -217,7 +346,7 @@ if (user) {
 					if (error) throw error;
 					window.location.assign('/admin');
 				} catch (error) {
-					if (message) message.textContent = error instanceof Error ? error.message : 'Sign out failed.';
+					if (message) message.textContent = error instanceof Error ? error.message : translateAdmin('signOutFailed');
 				}
 			});
 
@@ -244,9 +373,10 @@ if (user) {
 					const row = document.createElement('div');
 					row.className = 'admin-social-row';
 					row.setAttribute('data-social-row', '');
-					row.innerHTML = '<label>Label<input data-social-label placeholder="GitHub"></label><label>URL<input data-social-url type="url" placeholder="https://github.com/username"></label><button class="admin-button admin-button-muted" type="button" data-remove-social aria-label="Remove social link">Remove</button>';
+					row.innerHTML = `<label><span data-i18n="label">${translateAdmin('label')}</span><input data-social-label placeholder="GitHub"></label><label><span data-i18n="url">${translateAdmin('url')}</span><input data-social-url type="url" placeholder="https://github.com/username"></label><button class="admin-button admin-button-muted" type="button" data-remove-social aria-label="${translateAdmin('removeSocialLink')}" data-i18n-attr="aria-label:removeSocialLink"><span data-i18n="remove">${translateAdmin('remove')}</span></button>`;
 					row.querySelector<HTMLButtonElement>('[data-remove-social]')?.addEventListener('click', () => row.remove());
 					list.append(row);
+					applyAdminLanguage();
 				});
 
 				form.addEventListener('submit', async (event) => {
@@ -258,6 +388,137 @@ if (user) {
 					await deleteRecord(form);
 				});
 			});
+
+			setupAdminRecordActions();
+
+			function setupAdminRecordActions() {
+				document.querySelectorAll<HTMLDetailsElement>('[data-record-resource][data-record-id]').forEach((record) => {
+					const resource = record.dataset.recordResource;
+					const id = record.dataset.recordId;
+					if (!resource || !id) return;
+
+					const visibilityButton = record.querySelector<HTMLButtonElement>('[data-toggle-visible]');
+					visibilityButton?.addEventListener('click', async (event) => {
+						event.preventDefault();
+						event.stopPropagation();
+						const currentlyVisible = visibilityButton.dataset.toggleVisible === 'true';
+						const nextVisible = !currentlyVisible;
+						visibilityButton.disabled = true;
+						try {
+							const response = await fetch(`/api/admin/${resource}`, {
+								method: 'PATCH',
+								headers: { 'content-type': 'application/json' },
+								credentials: 'same-origin',
+								body: JSON.stringify({ id, action: 'set_visibility', is_visible: nextVisible }),
+							});
+							const result: unknown = await response.json();
+							if (!response.ok) {
+								const errorMessage =
+									typeof result === 'object' && result !== null && 'error' in result && typeof result.error === 'string'
+										? result.error
+										: 'Could not update visibility.';
+								throw new Error(errorMessage);
+							}
+							visibilityButton.dataset.toggleVisible = String(nextVisible);
+							const eyeSvg = visibilityButton.querySelector<SVGSVGElement>('svg');
+							const existingSlash = eyeSvg?.querySelector('[data-eye-slash]');
+							if (nextVisible) {
+								existingSlash?.remove();
+							} else if (eyeSvg && !existingSlash) {
+								const slash = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+								slash.setAttribute('data-eye-slash', '');
+								slash.setAttribute('d', 'M3 3l18 18');
+								eyeSvg.append(slash);
+							}
+							const isProject = resource === 'projects';
+							visibilityButton.setAttribute(
+								'aria-label',
+								nextVisible
+									? translateAdmin(isProject ? 'hideProject' : 'hideCertification')
+									: translateAdmin(isProject ? 'showProject' : 'showCertification'),
+							);
+						} catch (error) {
+							const message = record.querySelector<HTMLElement>('.admin-form-message');
+							if (message) message.textContent = error instanceof Error ? error.message : 'Could not update visibility.';
+						} finally {
+							visibilityButton.disabled = false;
+						}
+					});
+
+					const deleteButton = record.querySelector<HTMLButtonElement>('[data-delete-record]');
+					deleteButton?.addEventListener('click', async (event) => {
+						event.preventDefault();
+						event.stopPropagation();
+						const form = record.querySelector<HTMLFormElement>('form[data-record-form]');
+						if (form) await deleteRecord(form);
+					});
+
+					const handle = record.querySelector<HTMLButtonElement>('.admin-reorder-handle');
+					handle?.addEventListener('dragstart', (event) => {
+						if (!(event instanceof DragEvent)) return;
+						event.stopPropagation();
+						event.dataTransfer?.setData('text/plain', id);
+						if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+						record.classList.add('admin-record-dragging');
+					});
+					handle?.addEventListener('dragend', () => {
+						record.classList.remove('admin-record-dragging');
+						document.querySelectorAll('.admin-record-drag-over').forEach((item) => item.classList.remove('admin-record-drag-over'));
+					});
+				});
+
+				document.querySelectorAll<HTMLElement>('[data-record-resource]').forEach((record) => {
+					record.addEventListener('dragover', (event) => {
+						if (!(event instanceof DragEvent)) return;
+						event.preventDefault();
+						record.classList.add('admin-record-drag-over');
+					});
+					record.addEventListener('dragleave', () => record.classList.remove('admin-record-drag-over'));
+					record.addEventListener('drop', async (event) => {
+						if (!(event instanceof DragEvent)) return;
+						event.preventDefault();
+						record.classList.remove('admin-record-drag-over');
+						const draggedId = event.dataTransfer?.getData('text/plain');
+						const draggedRecord = draggedId
+							? document.querySelector<HTMLDetailsElement>(`[data-record-resource="${record.dataset.recordResource}"][data-record-id="${draggedId}"]`)
+							: null;
+						if (!draggedRecord || draggedRecord === record) return;
+
+						const list = record.closest('.admin-record-list');
+						if (!list) return;
+						const records = Array.from(list.querySelectorAll<HTMLDetailsElement>('[data-record-resource]'));
+						draggedRecord.remove();
+						const targetIndex = records.indexOf(record);
+						if (targetIndex >= 0) list.insertBefore(draggedRecord, record);
+
+						const orderedRecords = Array.from(list.querySelectorAll<HTMLDetailsElement>('[data-record-resource]'));
+						const orders = orderedRecords.map((item, index) => ({
+							id: item.dataset.recordId,
+							display_order: index + 1,
+						}));
+						if (orders.some((order) => !order.id)) return;
+
+						try {
+							const response = await fetch(`/api/admin/${record.dataset.recordResource}`, {
+								method: 'PATCH',
+								headers: { 'content-type': 'application/json' },
+								credentials: 'same-origin',
+								body: JSON.stringify({ action: 'reorder', orders }),
+							});
+							const result: unknown = await response.json();
+							if (!response.ok) {
+								const errorMessage =
+									typeof result === 'object' && result !== null && 'error' in result && typeof result.error === 'string'
+										? result.error
+										: 'Could not reorder records.';
+								throw new Error(errorMessage);
+							}
+						} catch (error) {
+							window.location.reload();
+						}
+					});
+				});
+			}
 
 			function showLocalPreview(form: HTMLFormElement, input: HTMLInputElement) {
 				const file = input.files?.[0];
@@ -275,7 +536,7 @@ if (user) {
 						: document.createElement('a');
 
 				if (element instanceof HTMLImageElement) {
-					element.alt = `Preview of ${file.name}`;
+					element.alt = translateAdmin('coverImagePreview', { name: file.name });
 					element.loading = 'lazy';
 				} else if (element instanceof HTMLVideoElement) {
 					element.controls = true;
@@ -297,7 +558,7 @@ if (user) {
 				if (!input) return [];
 				const value: unknown = JSON.parse(input.value || '[]');
 				if (!isStringArray(value)) {
-					throw new Error('The project image list is invalid.');
+					throw new Error(translateAdmin('projectImageInvalid'));
 				}
 				return value;
 			}
@@ -371,19 +632,19 @@ if (user) {
 					row.dataset.previewUrl = previewUrl;
 					const image = document.createElement('img');
 					image.src = previewUrl;
-					image.alt = `Preview of ${file.name}`;
+					image.alt = translateAdmin('coverImagePreview', { name: file.name });
 					const label = document.createElement('label');
 					const radio = document.createElement('input');
 					radio.type = 'radio';
 					radio.name = `project-cover-${form.dataset.recordId ?? 'new'}`;
 					radio.value = value;
 					radio.dataset.projectCoverChoice = '';
-					label.append(radio, ' Cover');
+					label.append(radio, ` ${translateAdmin('cover')}`);
 					const remove = document.createElement('button');
 					remove.type = 'button';
 					remove.className = 'admin-button admin-button-muted';
 					remove.dataset.removeProjectImage = '';
-					remove.textContent = 'Remove image';
+					remove.textContent = translateAdmin('removeImage');
 					row.append(image, label, remove);
 					list.append(row);
 					bindProjectImageRow(form, row);
@@ -405,13 +666,13 @@ if (user) {
 					const imageUrls = readProjectImageUrls(form);
 					const message = form.querySelector<HTMLElement>('[data-project-image-message]');
 					if (imageUrls.length + files.length > 10) {
-						if (message) message.textContent = `A project can have up to 10 images. ${10 - imageUrls.length} slot(s) remain.`;
+						if (message) message.textContent = translateAdmin('projectImageSlotsRemain', { count: String(10 - imageUrls.length) });
 						input.value = '';
 						return;
 					}
 					pendingProjectImages.set(form, files);
 					renderPendingProjectImages(form);
-					if (message) message.textContent = `${imageUrls.length + files.length} of 10 image slots selected.`;
+					if (message) message.textContent = translateAdmin('projectImageSlotsSelected', { count: String(imageUrls.length + files.length) });
 				});
 			}
 
@@ -423,7 +684,7 @@ if (user) {
 				const fileInput = form.querySelector<HTMLInputElement>(`input[type="file"][data-storage-field="${field}"]`);
 				if (fileInput) fileInput.value = '';
 				const preview = form.querySelector<HTMLElement>(`[data-preview-for="${field}"]`);
-				if (preview) preview.textContent = 'File will be removed when you save.';
+				if (preview) preview.textContent = translateAdmin('removeFileOnSave');
 				button.disabled = true;
 			}
 
@@ -467,7 +728,7 @@ if (user) {
 				const resource = form.dataset.resource;
 				if (!resource) return;
 
-				if (message) message.textContent = 'Saving…';
+				if (message) message.textContent = translateAdmin('saving');
 				if (submitButton) submitButton.disabled = true;
 
 				const previousUrls = new Map<string, string>();
@@ -483,11 +744,11 @@ if (user) {
 				try {
 					const payload = payloadFor(form);
 					if (resource === 'projects') {
-						if (!isStringArray(payload.image_urls)) throw new Error('The project image list is invalid.');
+						if (!isStringArray(payload.image_urls)) throw new Error(translateAdmin('projectImageInvalid'));
 						const existingUrls = payload.image_urls;
 						const pendingFiles = pendingProjectImages.get(form) ?? [];
 						if (existingUrls.length + pendingFiles.length > 10) {
-							throw new Error('A project can have up to 10 valid images.');
+							throw new Error(translateAdmin('projectValidImageLimit'));
 						}
 						const uploadedImageUrls: string[] = [];
 						for (const file of pendingFiles) {
@@ -511,7 +772,7 @@ if (user) {
 							payload.cover_image_url = allImageUrls[0];
 						}
 						if (typeof payload.cover_image_url === 'string' && !allImageUrls.includes(payload.cover_image_url)) {
-							throw new Error('Choose a cover image from the project gallery.');
+							throw new Error(translateAdmin('chooseCoverImage'));
 						}
 					}
 
@@ -568,15 +829,19 @@ if (user) {
 						}
 					}
 
+					const activeAdminTab = adminTabs.find((tab) => tab.getAttribute('aria-selected') === 'true');
+					if (activeAdminTab?.dataset.adminTab) {
+						sessionStorage.setItem(activeAdminTabKey, activeAdminTab.dataset.adminTab);
+					}
 					window.location.reload();
 				} catch (error) {
-					let messageText = error instanceof Error ? error.message : 'Could not save this record.';
+					let messageText = error instanceof Error ? error.message : translateAdmin('couldNotSaveRecord');
 					if (!recordSaved && newUploads.length > 0) {
 						try {
 							await removeUploadedFiles(newUploads);
 						} catch (cleanupError) {
-							const cleanupMessage = cleanupError instanceof Error ? cleanupError.message : 'Could not clean up uploaded files.';
-							messageText += ` Upload cleanup failed: ${cleanupMessage}`;
+							const cleanupMessage = cleanupError instanceof Error ? cleanupError.message : translateAdmin('couldNotSaveRecord');
+							messageText += ` ${translateAdmin('cleanupFailed', { message: cleanupMessage })}`;
 						}
 					}
 					if (message) message.textContent = messageText;
@@ -596,8 +861,8 @@ if (user) {
 
 				if (confirmMessage) {
 					confirmMessage.textContent = recordTitle
-						? `“${recordTitle}” and its uploaded media will be permanently removed. This cannot be undone.`
-						: 'This record and its uploaded media will be permanently removed. This cannot be undone.';
+						? translateAdmin('deleteRecordAndMedia', { title: recordTitle })
+						: translateAdmin('deleteRecordAndMediaWithoutTitle');
 				}
 
 				return new Promise((resolve) => {

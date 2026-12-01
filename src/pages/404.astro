@@ -1,0 +1,168 @@
+---
+import BaseLayout from '../components/BaseLayout.astro';
+
+const lang = Astro.url.pathname === '/es' || Astro.url.pathname.startsWith('/es/') ? 'es' : 'en';
+const isSpanish = lang === 'es';
+const title = isSpanish ? 'Página no encontrada — Crysthel Aparicio' : 'Page not found — Crysthel Aparicio';
+const description = isSpanish
+	? 'No encontramos la página que buscas. Vuelve al portafolio de Crysthel Aparicio.'
+	: "The page you're looking for couldn't be found. Return to Crysthel Aparicio's portfolio.";
+---
+
+<BaseLayout
+	lang={lang}
+	title={title}
+	description={description}
+>
+	<section class="not-found section-wrap" aria-labelledby="not-found-title">
+		<div class="not-found-copy">
+			<p class="eyebrow not-found-kicker"><span>404</span> {isSpanish ? 'Página no encontrada' : 'Page not found'}</p>
+			<h1 id="not-found-title">{isSpanish ? 'Parece que te has perdido' : "Looks like you've taken a wrong turn"}<span class="hero-period">.</span></h1>
+			<p class="not-found-description">
+				{isSpanish
+					? 'No encontramos la página que buscas. Vuelve al portafolio y sigue explorando.'
+					: "We couldn't find the page you're looking for. Head back to the portfolio and keep exploring."}
+			</p>
+			<a class="button button-primary" href={isSpanish ? '/es' : '/'}>{isSpanish ? 'Volver al portafolio' : 'Back to portfolio'} <span aria-hidden="true">↗</span></a>
+		</div>
+		<div class="not-found-art" aria-hidden="true">
+			<div class="orbit orbit-outer"></div>
+			<div class="orbit orbit-inner"></div>
+			<span class="not-found-number">404</span>
+			<div class="not-found-monogram">
+				<img src="/favicon.svg" width="180" height="180" class="monogram monogram--inclined" alt="" />
+			</div>
+			<span class="not-found-caption">{isSpanish ? 'perdido entre píxeles' : 'lost in the pixels'}</span>
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	.not-found {
+		min-height: min(72vh, 720px);
+		display: grid;
+		grid-template-columns: minmax(0, 1.1fr) minmax(260px, 0.9fr);
+		align-items: center;
+		gap: clamp(32px, 8vw, 100px);
+		padding-block: 70px;
+	}
+
+	.not-found-copy {
+		max-width: 590px;
+	}
+
+	.not-found-kicker {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin-bottom: 20px;
+	}
+
+	.not-found-kicker span {
+		color: var(--accent);
+		font-family: "Fira Code", monospace;
+	}
+
+	.not-found h1 {
+		margin: 0;
+		font-size: clamp(44px, 7vw, 82px);
+		font-weight: 500;
+		letter-spacing: -0.075em;
+		line-height: 1.02;
+	}
+
+	.not-found-description {
+		max-width: 410px;
+		margin: 22px 0 28px;
+		color: var(--muted);
+		font-size: 14px;
+		line-height: 1.85;
+	}
+
+	.not-found-art {
+		width: min(100%, 390px);
+		position: relative;
+		aspect-ratio: 1;
+		display: grid;
+		place-items: center;
+		justify-self: end;
+		border-radius: 50%;
+		background: radial-gradient(circle at 50% 50%, var(--soft-apricot) 0, var(--surface) 44%, transparent 70%);
+	}
+
+	.not-found-art .orbit {
+		position: absolute;
+		border: 1px solid var(--line);
+		border-radius: 50%;
+	}
+
+	.not-found-art .orbit-outer {
+		inset: 5%;
+		border-style: dashed;
+		opacity: 0.8;
+	}
+
+	.not-found-art .orbit-inner {
+		inset: 18%;
+		border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+	}
+
+	.not-found-number {
+		position: absolute;
+		color: var(--accent);
+		font-family: "Fira Code", monospace;
+		font-size: clamp(130px, 22vw, 220px);
+		font-weight: 700;
+		letter-spacing: -0.16em;
+		line-height: 1;
+		opacity: 0.14;
+		transform: translateX(-0.08em);
+	}
+
+	.not-found-monogram {
+		width: 180px;
+		height: 180px;
+		position: relative;
+		display: grid;
+		place-items: center;
+		border: 1px solid var(--line);
+		border-radius: 50%;
+		background: var(--card);
+		box-shadow: var(--shadow-raised);
+	}
+
+	.not-found-monogram img {
+		width: 78%;
+		height: 78%;
+		object-fit: contain;
+	}
+
+	.not-found-caption {
+		position: absolute;
+		bottom: 7%;
+		color: var(--muted);
+		font-family: "Fira Code", monospace;
+		font-size: 9px;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
+	@media (max-width: 760px) {
+		.not-found {
+			min-height: auto;
+			grid-template-columns: 1fr;
+			gap: 30px;
+			padding-block: 72px;
+		}
+
+		.not-found-art {
+			width: min(78vw, 320px);
+			justify-self: center;
+		}
+
+		.not-found-monogram {
+			width: 150px;
+			height: 150px;
+		}
+	}
+</style>

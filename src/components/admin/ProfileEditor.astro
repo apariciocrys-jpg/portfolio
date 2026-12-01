@@ -9,57 +9,71 @@ const { profile } = Astro.props;
 const socials = profile?.socials.length ? profile.socials : [{ label: '', url: '' }];
 ---
 
-<form class="admin-form" data-record-form data-resource="profile">
+<form class="admin-form" data-record-form data-resource="profile" data-admin-profile-form>
 	<input type="hidden" name="id" value="1" />
-	<div class="admin-field-grid">
-		<label>Name<input name="name" required value={profile?.name ?? ''} /></label>
-		<label>Email<input name="email" type="email" required value={profile?.email ?? ''} /></label>
-		<label>Role — English<input name="role_en" required value={profile?.role_en ?? ''} /></label>
-		<label>Role — Spanish<input name="role_es" required value={profile?.role_es ?? ''} /></label>
-		<label class="admin-field-full">Bio — English<textarea name="bio_en" rows="4" required>{profile?.bio_en ?? ''}</textarea></label>
-		<label class="admin-field-full">Bio — Spanish<textarea name="bio_es" rows="4" required>{profile?.bio_es ?? ''}</textarea></label>
-		<label>Hero note — English<input name="hero_note_en" required value={profile?.hero_note_en ?? 'Design · Development · Details'} /></label>
-		<label>Hero note — Spanish<input name="hero_note_es" required value={profile?.hero_note_es ?? 'Diseño · Desarrollo · Detalles'} /></label>
-		<label class="admin-field-full">Location<input name="location" value={profile?.location ?? ''} /></label>
-	</div>
-
-	<fieldset class="admin-socials">
-		<legend>Social links</legend>
-		<div data-social-list>
-			{socials.map((social) => (
-				<div class="admin-social-row" data-social-row>
-					<label>Label<input data-social-label value={social.label} placeholder="GitHub" /></label>
-					<label>URL<input data-social-url type="url" value={social.url} placeholder="https://github.com/username" /></label>
-					<button class="admin-button admin-button-muted" type="button" data-remove-social aria-label="Remove social link">Remove</button>
+	<section class="admin-section admin-profile-panel" id="contact-panel" role="tabpanel" aria-labelledby="contact-tab" tabindex="0">
+		<div class="admin-profile-title-row">
+			<h2 class="admin-panel-title" data-i18n="contactInformation">Contact Information</h2>
+			<button class="admin-button admin-button-primary" type="submit" data-i18n="saveProfile">Save profile</button>
+		</div>
+		<div class="admin-field-grid">
+			<label><span data-i18n="name">Name</span><input name="name" required value={profile?.name ?? ''} /></label>
+			<label><span data-i18n="email">Email</span><input name="email" type="email" required value={profile?.email ?? ''} /></label>
+			<label class="admin-field-full"><span data-i18n="location">Location</span><input name="location" value={profile?.location ?? ''} /></label>
+		</div>
+		<fieldset class="admin-socials">
+			<legend data-i18n="socialLinks">Social links</legend>
+			<div data-social-list>
+				{socials.map((social) => (
+					<div class="admin-social-row" data-social-row>
+						<label><span data-i18n="label">Label</span><input data-social-label value={social.label} placeholder="GitHub" /></label>
+						<label><span data-i18n="url">URL</span><input data-social-url type="url" value={social.url} placeholder="https://github.com/username" /></label>
+						<button class="admin-button admin-button-muted" type="button" data-remove-social aria-label="Remove social link" data-i18n-attr="aria-label:removeSocialLink"><span data-i18n="remove">Remove</span></button>
+					</div>
+				))}
+			</div>
+			<button class="admin-button admin-button-muted" type="button" data-add-social data-i18n="addSocialLink">Add social link</button>
+		</fieldset>
+		<div class="admin-field-grid admin-media-grid">
+			<div class="admin-media-field">
+				<label for="profile-avatar"><span data-i18n="avatarImage">Avatar image</span> <span class="admin-help" data-i18n="max10Mb">(max 10 MB)</span></label>
+				<input id="profile-avatar" type="file" accept="image/*" data-storage-field="avatar_url" data-storage-bucket="portfolio-images" />
+				<input type="hidden" name="avatar_url" value={profile?.avatar_url ?? ''} data-original-url={profile?.avatar_url ?? ''} />
+				<div class="admin-media-preview" data-preview-for="avatar_url">
+					{profile?.avatar_url ? <img src={profile.avatar_url} alt="Current profile avatar" data-i18n-attr="alt:currentProfileAvatar" loading="lazy" /> : <span data-i18n="noAvatarUploaded">No avatar uploaded</span>}
 				</div>
-			))}
+				{profile?.avatar_url && <button class="admin-button admin-button-muted" type="button" data-remove-storage="avatar_url" data-i18n="removeAvatar">Remove avatar</button>}
+			</div>
+			<div class="admin-media-field">
+				<label for="profile-resume"><span data-i18n="resumePdf">Résumé PDF</span> <span class="admin-help" data-i18n="max20Mb">(max 20 MB)</span></label>
+				<input id="profile-resume" type="file" accept="application/pdf" data-storage-field="resume_pdf_url" data-storage-bucket="portfolio-pdfs" />
+				<input type="hidden" name="resume_pdf_url" value={profile?.resume_pdf_url ?? ''} data-original-url={profile?.resume_pdf_url ?? ''} />
+				<div class="admin-media-preview" data-preview-for="resume_pdf_url">
+					{profile?.resume_pdf_url ? <a href={profile.resume_pdf_url} target="_blank" rel="noopener noreferrer" data-i18n="openCurrentResume">Open current résumé</a> : <span data-i18n="noResumeUploaded">No résumé uploaded</span>}
+				</div>
+				{profile?.resume_pdf_url && <button class="admin-button admin-button-muted" type="button" data-remove-storage="resume_pdf_url" data-i18n="removeResume">Remove résumé</button>}
+			</div>
 		</div>
-		<button class="admin-button admin-button-muted" type="button" data-add-social>Add social link</button>
-	</fieldset>
+	</section>
 
-	<div class="admin-field-grid">
-		<div class="admin-media-field">
-			<label for="profile-avatar">Avatar image <span class="admin-help">(max 10 MB)</span></label>
-			<input id="profile-avatar" type="file" accept="image/*" data-storage-field="avatar_url" data-storage-bucket="portfolio-images" />
-			<input type="hidden" name="avatar_url" value={profile?.avatar_url ?? ''} data-original-url={profile?.avatar_url ?? ''} />
-			<div class="admin-media-preview" data-preview-for="avatar_url">
-				{profile?.avatar_url ? <img src={profile.avatar_url} alt="Current profile avatar" loading="lazy" /> : <span>No avatar uploaded</span>}
-			</div>
-			{profile?.avatar_url && <button class="admin-button admin-button-muted" type="button" data-remove-storage="avatar_url">Remove avatar</button>}
+	<section class="admin-section admin-profile-panel" id="about-panel" role="tabpanel" aria-labelledby="about-tab" tabindex="0" hidden>
+		<div class="admin-profile-title-row">
+			<h2 class="admin-panel-title" data-i18n="aboutMe">About Me</h2>
+			<button class="admin-button admin-button-primary" type="submit" data-i18n="saveProfile">Save profile</button>
 		</div>
-		<div class="admin-media-field">
-			<label for="profile-resume">Résumé PDF <span class="admin-help">(max 20 MB)</span></label>
-			<input id="profile-resume" type="file" accept="application/pdf" data-storage-field="resume_pdf_url" data-storage-bucket="portfolio-pdfs" />
-			<input type="hidden" name="resume_pdf_url" value={profile?.resume_pdf_url ?? ''} data-original-url={profile?.resume_pdf_url ?? ''} />
-			<div class="admin-media-preview" data-preview-for="resume_pdf_url">
-				{profile?.resume_pdf_url ? <a href={profile.resume_pdf_url} target="_blank" rel="noopener noreferrer">Open current résumé</a> : <span>No résumé uploaded</span>}
-			</div>
-			{profile?.resume_pdf_url && <button class="admin-button admin-button-muted" type="button" data-remove-storage="resume_pdf_url">Remove résumé</button>}
+		<div class="admin-field-grid">
+			<label><span data-i18n="roleEnglish">Role — English</span><input name="role_en" required value={profile?.role_en ?? ''} /></label>
+			<label><span data-i18n="roleSpanish">Role — Spanish</span><input name="role_es" required value={profile?.role_es ?? ''} /></label>
+			<label class="admin-field-full"><span data-i18n="shortHeroBioEnglish">Short hero bio — English</span><textarea name="hero_bio_en" rows="3" required>{profile?.hero_bio_en ?? ''}</textarea></label>
+			<label class="admin-field-full"><span data-i18n="shortHeroBioSpanish">Short hero bio — Spanish</span><textarea name="hero_bio_es" rows="3" required>{profile?.hero_bio_es ?? ''}</textarea></label>
+			<label class="admin-field-full"><span data-i18n="detailedAboutEnglish">Detailed about text — English</span><textarea name="about_en" rows="5" required>{profile?.about_en ?? ''}</textarea></label>
+			<label class="admin-field-full"><span data-i18n="detailedAboutSpanish">Detailed about text — Spanish</span><textarea name="about_es" rows="5" required>{profile?.about_es ?? ''}</textarea></label>
+			<label><span data-i18n="heroNoteEnglish">Hero note — English</span><input name="hero_note_en" required value={profile?.hero_note_en ?? 'Design · Development · Details'} /></label>
+			<label><span data-i18n="heroNoteSpanish">Hero note — Spanish</span><input name="hero_note_es" required value={profile?.hero_note_es ?? 'Diseño · Desarrollo · Detalles'} /></label>
 		</div>
-	</div>
+	</section>
 
 	<div class="admin-form-footer">
 		<p class="admin-form-message" aria-live="polite"></p>
-		<button class="admin-button admin-button-primary" type="submit">Save profile</button>
 	</div>
 </form>

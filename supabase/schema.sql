@@ -3,8 +3,10 @@ create table if not exists public.profile (
 	name text not null,
 	role_en text not null,
 	role_es text not null,
-	bio_en text not null,
-	bio_es text not null,
+	hero_bio_en text not null default '',
+	hero_bio_es text not null default '',
+	about_en text not null default '',
+	about_es text not null default '',
 	hero_note_en text not null default 'Design · Development · Details',
 	hero_note_es text not null default 'Diseño · Desarrollo · Detalles',
 	location text not null default '',
@@ -14,6 +16,44 @@ create table if not exists public.profile (
 	socials jsonb not null default '[]'::jsonb check (jsonb_typeof(socials) = 'array'),
 	updated_at timestamptz not null default now()
 );
+
+-- Migrate existing installations that only had the shared bio fields.
+alter table public.profile add column if not exists hero_bio_en text;
+alter table public.profile add column if not exists hero_bio_es text;
+alter table public.profile add column if not exists about_en text;
+alter table public.profile add column if not exists about_es text;
+
+do $$
+begin
+	if exists (
+		select 1
+		from information_schema.columns
+		where table_schema = 'public'
+			and table_name = 'profile'
+			and column_name = 'bio_en'
+	) then
+		update public.profile
+		set
+			hero_bio_en = coalesce(nullif(hero_bio_en, ''), bio_en),
+			hero_bio_es = coalesce(nullif(hero_bio_es, ''), bio_es),
+			about_en = coalesce(nullif(about_en, ''), bio_en),
+			about_es = coalesce(nullif(about_es, ''), bio_es);
+	end if;
+end
+$$;
+
+alter table public.profile
+	alter column hero_bio_en set default '',
+	alter column hero_bio_en set not null,
+	alter column hero_bio_es set default '',
+	alter column hero_bio_es set not null,
+	alter column about_en set default '',
+	alter column about_en set not null,
+	alter column about_es set default '',
+	alter column about_es set not null;
+
+alter table public.profile drop column if exists bio_en;
+alter table public.profile drop column if exists bio_es;
 
 create table if not exists public.projects (
 	id uuid primary key default gen_random_uuid(),
@@ -34,7 +74,6 @@ create table if not exists public.projects (
 	show_live_url boolean not null default true,
 	show_repo_url boolean not null default true,
 	show_pdf_url boolean not null default true,
-	featured boolean not null default false,
 	is_visible boolean not null default true,
 	display_order integer not null default 0,
 	created_at timestamptz not null default now(),
@@ -68,6 +107,8 @@ alter table public.projects
 	add column if not exists show_live_url boolean not null default true,
 	add column if not exists show_repo_url boolean not null default true,
 	add column if not exists show_pdf_url boolean not null default true;
+
+alter table public.projects drop column if exists featured;
 
 update public.projects
 set image_urls = array[cover_image_url]
@@ -207,12 +248,14 @@ create policy "Authenticated users can delete certifications"
 	using (auth.uid() is not null);
 
 insert into public.profile (
-	id, name, role_en, role_es, bio_en, bio_es, hero_note_en, hero_note_es, location, email, socials
+	id, name, role_en, role_es, hero_bio_en, hero_bio_es, about_en, about_es, hero_note_en, hero_note_es, location, email, socials
 ) values (
 	1,
 	'Crysthel Aparicio',
 	'Independent developer & QA engineer',
 	'Desarrollador independiente y ingeniera de calidad',
+	'I turn thoughtful ideas into useful, expressive digital products. I enjoy working across the stack, sweating the small details, and building tools that make everyday work feel a little better.',
+	'Convierto ideas bien pensadas en productos digitales útiles y expresivos. Disfruto trabajar en todo el stack, cuidar cada detalle y crear herramientas que hacen que el trabajo diario sea un poco mejor.',
 	'I turn thoughtful ideas into useful, expressive digital products. I enjoy working across the stack, sweating the small details, and building tools that make everyday work feel a little better.',
 	'Convierto ideas bien pensadas en productos digitales útiles y expresivos. Disfruto trabajar en todo el stack, cuidar cada detalle y crear herramientas que hacen que el trabajo diario sea un poco mejor.',
 	'Design · Development · Details',
@@ -225,7 +268,7 @@ on conflict (id) do nothing;
 
 insert into public.projects (
 	slug, title_en, title_es, summary_en, summary_es, description_en, description_es,
-	tags, repo_url, live_url, featured, display_order
+	tags, repo_url, live_url, display_order
 ) values
 (
 	'field-notes',
@@ -242,7 +285,6 @@ insert into public.projects (
 	array['Astro', 'TypeScript', 'Content design'],
 	'https://github.com/example/fieldnotes',
 	'https://example.com/fieldnotes',
-	true,
 	1
 ),
 (
@@ -260,7 +302,6 @@ insert into public.projects (
 	array['Astro', 'E-commerce', 'Art direction'],
 	'https://github.com/example/slow-roast',
 	'https://example.com/slow-roast',
-	true,
 	2
 ),
 (
@@ -280,7 +321,6 @@ insert into public.projects (
 	array['Astro', 'E-commerce', 'Art direction'],
 	null,
 	null,
-	true,
 	3
 )
 on conflict (slug) do nothing;

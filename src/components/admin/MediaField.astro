@@ -1,6 +1,9 @@
 ---
+import type { AdminTranslationKey } from '../../i18n/admin';
+
 interface Props {
 	label: string;
+	labelKey: AdminTranslationKey;
 	field: string;
 	bucket: string;
 	accept: string;
@@ -10,12 +13,16 @@ interface Props {
 	uploadLimit: string;
 }
 
-const { label, field, bucket, accept, value, kind, idSuffix, uploadLimit } = Astro.props;
+const { label, labelKey, field, bucket, accept, value, kind, idSuffix, uploadLimit } = Astro.props;
 const inputId = `upload-${idSuffix}-${field}`;
+const noUploadKey = labelKey === 'demoVideo' ? 'noDemoVideoUploaded' : 'noCaseStudyPdfUploaded';
+const openCurrentKey = labelKey === 'caseStudyPdf' ? 'openCurrentCaseStudyPdf' : undefined;
+const removeKey = labelKey === 'demoVideo' ? 'removeDemoVideo' : 'removeCaseStudyPdf';
+const uploadLimitKey = uploadLimit === '10 MB' ? 'max10Mb' : uploadLimit === '100 MB' ? 'max100Mb' : 'max20Mb';
 ---
 
 <div class="admin-media-field">
-	<label for={inputId}>{label} <span class="admin-help">(max {uploadLimit})</span></label>
+	<label for={inputId}><span data-i18n={labelKey}>{label}</span> <span class="admin-help" data-i18n={uploadLimitKey}>(max {uploadLimit})</span></label>
 	<input
 		id={inputId}
 		type="file"
@@ -28,8 +35,8 @@ const inputId = `upload-${idSuffix}-${field}`;
 		{value ? (
 			kind === 'image' ? <img src={value} alt={`Current ${label.toLowerCase()}`} loading="lazy" /> :
 			kind === 'video' ? <video src={value} controls preload="metadata" playsinline /> :
-			<a href={value} target="_blank" rel="noopener noreferrer">Open current {label.toLowerCase()}</a>
-		) : <span>No {label.toLowerCase()} uploaded</span>}
+			<a href={value} target="_blank" rel="noopener noreferrer" data-i18n={openCurrentKey}>Open current {label.toLowerCase()}</a>
+		) : <span data-i18n={noUploadKey}>No {label.toLowerCase()} uploaded</span>}
 	</div>
-	{value && <button class="admin-button admin-button-muted" type="button" data-remove-storage={field}>Remove {label.toLowerCase()}</button>}
+	{value && <button class="admin-button admin-button-muted" type="button" data-remove-storage={field} data-i18n={removeKey}>Remove {label.toLowerCase()}</button>}
 </div>

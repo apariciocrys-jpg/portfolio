@@ -14,8 +14,10 @@ export const POST: APIRoute = async ({ locals, request }) => {
 	const name = requiredText(body.name);
 	const roleEn = requiredText(body.role_en);
 	const roleEs = requiredText(body.role_es);
-	const bioEn = requiredText(body.bio_en);
-	const bioEs = requiredText(body.bio_es);
+	const heroBioEn = requiredText(body.hero_bio_en);
+	const heroBioEs = requiredText(body.hero_bio_es);
+	const aboutEn = requiredText(body.about_en);
+	const aboutEs = requiredText(body.about_es);
 	const heroNoteEn = requiredText(body.hero_note_en);
 	const heroNoteEs = requiredText(body.hero_note_es);
 	const location = requiredText(body.location);
@@ -24,7 +26,7 @@ export const POST: APIRoute = async ({ locals, request }) => {
 	const resumeUrl = storageUrl(body.resume_pdf_url, 'portfolio-pdfs');
 	const socialsValue = body.socials;
 
-	if (!name || !roleEn || !roleEs || !bioEn || !bioEs || !heroNoteEn || !heroNoteEs || location === undefined || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+	if (!name || !roleEn || !roleEs || !heroBioEn || !heroBioEs || !aboutEn || !aboutEs || !heroNoteEn || !heroNoteEs || location === undefined || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
 		return Response.json({ error: 'Complete all required profile fields with a valid email address.' }, { status: 400 });
 	}
 
@@ -48,8 +50,10 @@ export const POST: APIRoute = async ({ locals, request }) => {
 				name,
 				role_en: roleEn,
 				role_es: roleEs,
-				bio_en: bioEn,
-				bio_es: bioEs,
+				hero_bio_en: heroBioEn,
+				hero_bio_es: heroBioEs,
+				about_en: aboutEn,
+				about_es: aboutEs,
 				hero_note_en: heroNoteEn,
 				hero_note_es: heroNoteEs,
 				location,

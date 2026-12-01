@@ -33,6 +33,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	if (context.url.pathname === '/admin' || context.url.pathname.startsWith('/api/admin/')) {
 		response.headers.set('Cache-Control', 'private, no-store');
 	}
+	if (context.url.pathname === '/' || context.url.pathname === '/es' || context.url.pathname === '/es/') {
+		response.headers.set('Cache-Control', 'private, no-store');
+	}
 
 	return response;
 });

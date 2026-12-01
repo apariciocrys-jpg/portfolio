@@ -11,20 +11,20 @@ const { certification } = Astro.props;
 <form class="admin-form" data-record-form data-resource="certifications" data-record-id={certification?.id}>
 	{certification && <input type="hidden" name="id" value={certification.id} />}
 	<div class="admin-field-grid">
-		<label>Title — English<input name="title_en" required value={certification?.title_en ?? ''} /></label>
-		<label>Title — Spanish<input name="title_es" required value={certification?.title_es ?? ''} /></label>
-		<label>Issuer<input name="issuer" required value={certification?.issuer ?? ''} /></label>
-		<label>Display order<input name="display_order" type="number" step="1" required value={certification?.display_order ?? 0} /></label>
-		<label>Issue date<input name="issue_date" type="date" required value={certification?.issue_date ?? ''} /></label>
-		<label>Expiration date<input name="expiration_date" type="date" value={certification?.expiration_date ?? ''} /></label>
-		<label>Credential ID<input name="credential_id" value={certification?.credential_id ?? ''} /></label>
-		<label>Credential URL<input name="credential_url" type="url" value={certification?.credential_url ?? ''} /></label>
-		<label class="admin-checkbox"><input name="is_visible" type="checkbox" checked={certification?.is_visible ?? true} /> Show on public site</label>
+		<label><span data-i18n="titleEnglish">Title — English</span><input name="title_en" required value={certification?.title_en ?? ''} /></label>
+		<label><span data-i18n="titleSpanish">Title — Spanish</span><input name="title_es" required value={certification?.title_es ?? ''} /></label>
+		<label><span data-i18n="issuer">Issuer</span><input name="issuer" required value={certification?.issuer ?? ''} /></label>
+		<label><span data-i18n="displayOrder">Display order</span><input name="display_order" type="number" step="1" required value={certification?.display_order ?? 0} /></label>
+		<label><span data-i18n="issueDate">Issue date</span><input name="issue_date" type="date" required value={certification?.issue_date ?? ''} /></label>
+		<label><span data-i18n="expirationDate">Expiration date</span><input name="expiration_date" type="date" value={certification?.expiration_date ?? ''} /></label>
+		<label><span data-i18n="credentialId">Credential ID</span><input name="credential_id" value={certification?.credential_id ?? ''} /></label>
+		<label><span data-i18n="credentialUrl">Credential URL</span><input name="credential_url" type="url" value={certification?.credential_url ?? ''} /></label>
+		<label class="admin-checkbox"><input name="is_visible" type="checkbox" checked={certification?.is_visible ?? true} /> <span data-i18n="showOnPublicSite">Show on public site</span></label>
 	</div>
 
 	<div class="admin-field-grid admin-media-grid">
 		<div class="admin-media-field">
-			<label for={`upload-cert-image-${certification?.id ?? 'new'}`}>Badge or certificate image <span class="admin-help">(max 10 MB)</span></label>
+			<label for={`upload-cert-image-${certification?.id ?? 'new'}`}><span data-i18n="badgeOrCertificateImage">Badge or certificate image</span> <span class="admin-help" data-i18n="max10Mb">(max 10 MB)</span></label>
 			<input
 				id={`upload-cert-image-${certification?.id ?? 'new'}`}
 				type="file"
@@ -34,12 +34,12 @@ const { certification } = Astro.props;
 			/>
 			<input type="hidden" name="image_url" value={certification?.image_url ?? ''} data-original-url={certification?.image_url ?? ''} />
 			<div class="admin-media-preview" data-preview-for="image_url">
-				{certification?.image_url ? <img src={certification.image_url} alt="Current certificate image" loading="lazy" /> : <span>No certificate image uploaded</span>}
+				{certification?.image_url ? <img src={certification.image_url} alt="Current certificate image" data-i18n-attr="alt:currentCertificateImage" loading="lazy" /> : <span data-i18n="noCertificateImageUploaded">No certificate image uploaded</span>}
 			</div>
-			{certification?.image_url && <button class="admin-button admin-button-muted" type="button" data-remove-storage="image_url">Remove image</button>}
+			{certification?.image_url && <button class="admin-button admin-button-muted" type="button" data-remove-storage="image_url" data-i18n="removeImage">Remove image</button>}
 		</div>
 		<div class="admin-media-field">
-			<label for={`upload-cert-pdf-${certification?.id ?? 'new'}`}>Certificate PDF <span class="admin-help">(max 20 MB)</span></label>
+			<label for={`upload-cert-pdf-${certification?.id ?? 'new'}`}><span data-i18n="certificatePdf">Certificate PDF</span> <span class="admin-help" data-i18n="max20Mb">(max 20 MB)</span></label>
 			<input
 				id={`upload-cert-pdf-${certification?.id ?? 'new'}`}
 				type="file"
@@ -49,17 +49,17 @@ const { certification } = Astro.props;
 			/>
 			<input type="hidden" name="pdf_url" value={certification?.pdf_url ?? ''} data-original-url={certification?.pdf_url ?? ''} />
 			<div class="admin-media-preview" data-preview-for="pdf_url">
-				{certification?.pdf_url ? <a href={certification.pdf_url} target="_blank" rel="noopener noreferrer">Open current certificate PDF</a> : <span>No certificate PDF uploaded</span>}
+				{certification?.pdf_url ? <a href={certification.pdf_url} target="_blank" rel="noopener noreferrer" data-i18n="openCurrentCertificatePdf">Open current certificate PDF</a> : <span data-i18n="noCertificatePdfUploaded">No certificate PDF uploaded</span>}
 			</div>
-			{certification?.pdf_url && <button class="admin-button admin-button-muted" type="button" data-remove-storage="pdf_url">Remove PDF</button>}
+			{certification?.pdf_url && <button class="admin-button admin-button-muted" type="button" data-remove-storage="pdf_url" data-i18n="removePdf">Remove PDF</button>}
 		</div>
 	</div>
 
 	<div class="admin-form-footer">
 		<p class="admin-form-message" aria-live="polite"></p>
 		<div class="admin-form-actions">
-			{certification && <button class="admin-button admin-button-danger" type="button" data-delete-record>Delete certification</button>}
-			<button class="admin-button admin-button-primary" type="submit">{certification ? 'Save certification' : 'Create certification'}</button>
+			{certification && <button class="admin-button admin-button-danger" type="button" data-delete-record data-i18n="deleteCertification">Delete certification</button>}
+			<button class="admin-button admin-button-primary" type="submit" data-i18n={certification ? 'saveCertification' : 'createCertification'}>{certification ? 'Save certification' : 'Create certification'}</button>
 		</div>
 	</div>
 </form>

@@ -23,6 +23,29 @@ export const PATCH: APIRoute = async ({ locals, request }) => {
 
 	const body = await readJsonObject(request);
 	const id = body && requiredText(body.id);
+	if (body?.action === 'set_visibility') {
+		if (!id || typeof body.is_visible !== 'boolean') {
+			return Response.json({ error: 'Certification ID and visibility are required.' }, { status: 400 });
+		}
+		const { data, error } = await locals.supabase.from('certifications').update({ is_visible: body.is_visible }).eq('id', id).select('id, is_visible').maybeSingle();
+		if (error) return Response.json({ error: `Could not update certification visibility: ${error.message}` }, { status: 400 });
+		return data ? Response.json({ data }) : Response.json({ error: 'Certification not found.' }, { status: 404 });
+	}
+	if (body?.action === 'reorder') {
+		if (!Array.isArray(body.orders)) return Response.json({ error: 'Certification display order is invalid.' }, { status: 400 });
+		for (const order of body.orders) {
+			if (!order || typeof order !== 'object') return Response.json({ error: 'Certification display order is invalid.' }, { status: 400 });
+			const record = order as Record<string, unknown>;
+			const recordId = requiredText(record.id);
+			const displayOrder = requiredInteger(record.display_order);
+			if (!recordId || displayOrder === undefined) return Response.json({ error: 'Certification display order is invalid.' }, { status: 400 });
+		}
+		for (const order of body.orders as Array<{ id: string; display_order: number }>) {
+			const { error } = await locals.supabase.from('certifications').update({ display_order: order.display_order }).eq('id', order.id);
+			if (error) return Response.json({ error: `Could not reorder certifications: ${error.message}` }, { status: 400 });
+		}
+		return Response.json({ data: { reordered: true } });
+	}
 	const payload = body && toCertificationPayload(body);
 	if (!id || !payload) return Response.json({ error: 'Certification ID or fields are invalid.' }, { status: 400 });
 
