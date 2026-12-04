@@ -299,22 +299,26 @@ const t = useTranslations('en');
 			const savedAdminTab = savedAdminTabPanel
 				? adminTabs.find((tab) => tab.dataset.adminTab === savedAdminTabPanel)
 				: null;
-			activateAdminTab(savedAdminTab ?? adminTabs[0]);
-			adminTabs.forEach((tab, index) => {
-				tab.addEventListener('click', () => activateAdminTab(tab));
-				tab.addEventListener('keydown', (event) => {
-					let nextIndex: number | null = null;
-					if (event.key === 'ArrowRight') nextIndex = (index + 1) % adminTabs.length;
-					if (event.key === 'ArrowLeft') nextIndex = (index - 1 + adminTabs.length) % adminTabs.length;
-					if (event.key === 'Home') nextIndex = 0;
-					if (event.key === 'End') nextIndex = adminTabs.length - 1;
-					if (nextIndex === null) return;
-					event.preventDefault();
-					const nextTab = adminTabs[nextIndex];
-					activateAdminTab(nextTab);
-					nextTab.focus();
+			const initialAdminTab = savedAdminTab ?? adminTabs[0];
+			if (initialAdminTab) {
+				activateAdminTab(initialAdminTab);
+				adminTabs.forEach((tab, index) => {
+					tab.addEventListener('click', () => activateAdminTab(tab));
+					tab.addEventListener('keydown', (event) => {
+						let nextIndex: number | null = null;
+						if (event.key === 'ArrowRight') nextIndex = (index + 1) % adminTabs.length;
+						if (event.key === 'ArrowLeft') nextIndex = (index - 1 + adminTabs.length) % adminTabs.length;
+						if (event.key === 'Home') nextIndex = 0;
+						if (event.key === 'End') nextIndex = adminTabs.length - 1;
+						if (nextIndex === null) return;
+						event.preventDefault();
+						const nextTab = adminTabs[nextIndex];
+						if (!nextTab) return;
+						activateAdminTab(nextTab);
+						nextTab.focus();
+					});
 				});
-			});
+			}
 			const loginForm = document.querySelector<HTMLFormElement>('[data-login-form]');
 			loginForm?.addEventListener('submit', async (event) => {
 				event.preventDefault();
