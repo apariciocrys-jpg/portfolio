@@ -56,12 +56,14 @@ const homeHref = getRelativeLocaleUrl(lang);
 					<span class="wordmark-mark"><img src="/favicon.svg" width="40px" height="40px" class="monogram" alt="CA Monogram"></span>
 					<span class="wordmark-name">Crysthel Aparicio<span class="wordmark-dot">.</span></span>
 				</a>
-				<input class="theme-checkbox" type="checkbox" id="theme-toggle" />
 				<nav class:list={['site-nav', { 'site-nav-admin': adminAuthenticated }]} aria-label={lang === 'es' ? 'Navegación principal' : 'Main navigation'}>
 					<a href={`${homeHref}#projects`}>{t('navProjects')}</a>
 					<a href={`${homeHref}#certifications`}>{t('navCertifications')}</a>
 					<a href={`${homeHref}#about`}>{t('navAbout')}</a>
 					<a href={`${homeHref}#contact`}>{t('navContact')}</a>
+					{adminAuthenticated && <a class="admin-panel-link" href="/admin">Admin panel</a>}
+				</nav>
+				<div class="site-header-controls">
 					<a
 						class="language-link"
 						href={languageHref}
@@ -71,11 +73,39 @@ const homeHref = getRelativeLocaleUrl(lang);
 					>
 						{t('switchLanguage')}
 					</a>
+					<input class="theme-checkbox" type="checkbox" id="theme-toggle" />
 					<label class="theme-switch" for="theme-toggle">
 						<span class="theme-icon" aria-hidden="true">◐</span>
 						<span class="theme-label-light">{t('themeDark')}</span>
 						<span class="theme-label-dark">{t('themeLight')}</span>
 					</label>
+					<button
+						class="mobile-nav-toggle"
+						type="button"
+						data-mobile-nav-toggle
+						data-open-label={t('openNavigation')}
+						data-close-label={t('closeNavigation')}
+						aria-label={t('openNavigation')}
+						aria-controls="mobile-nav"
+						aria-expanded="false"
+					>
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M4 7h16M4 12h16M4 17h16" />
+						</svg>
+					</button>
+				</div>
+				<button
+					class="mobile-nav-backdrop"
+					type="button"
+					data-mobile-nav-close
+					aria-label={t('closeNavigation')}
+					hidden
+				></button>
+				<nav class="mobile-nav" id="mobile-nav" aria-label={lang === 'es' ? 'Navegación principal' : 'Main navigation'} hidden>
+					<a href={`${homeHref}#projects`}>{t('navProjects')}</a>
+					<a href={`${homeHref}#certifications`}>{t('navCertifications')}</a>
+					<a href={`${homeHref}#about`}>{t('navAbout')}</a>
+					<a href={`${homeHref}#contact`}>{t('navContact')}</a>
 					{adminAuthenticated && <a class="admin-panel-link" href="/admin">Admin panel</a>}
 				</nav>
 			</header>
@@ -127,6 +157,43 @@ const homeHref = getRelativeLocaleUrl(lang);
 					);
 				});
 			}
+
+			const mobileNav = document.querySelector('#mobile-nav');
+			const mobileNavToggle = document.querySelector('[data-mobile-nav-toggle]');
+			const mobileNavClose = document.querySelector('[data-mobile-nav-close]');
+			const setMobileNavOpen = (open, restoreFocus = false) => {
+				if (!mobileNav || !mobileNavToggle || !mobileNavClose) return;
+				mobileNav.hidden = !open;
+				mobileNavClose.hidden = !open;
+				document.body.classList.toggle('mobile-navigation-open', open);
+				mobileNavToggle.setAttribute('aria-expanded', String(open));
+				mobileNavToggle.setAttribute(
+					'aria-label',
+					open ? mobileNavToggle.dataset.closeLabel : mobileNavToggle.dataset.openLabel,
+				);
+				if (open) {
+					mobileNav.querySelector('a')?.focus();
+				} else if (restoreFocus) {
+					mobileNavToggle.focus();
+				}
+			};
+			mobileNavToggle?.addEventListener('click', () => {
+				setMobileNavOpen(mobileNavToggle.getAttribute('aria-expanded') !== 'true', true);
+			});
+			mobileNavClose?.addEventListener('click', () => setMobileNavOpen(false, true));
+			mobileNav?.addEventListener('click', (event) => {
+				if (event.target instanceof Element && event.target.closest('a')) {
+					setMobileNavOpen(false);
+				}
+			});
+			document.addEventListener('keydown', (event) => {
+				if (event.key === 'Escape' && mobileNavToggle?.getAttribute('aria-expanded') === 'true') {
+					setMobileNavOpen(false, true);
+				}
+			});
+			window.matchMedia('(min-width: 761px)').addEventListener('change', (event) => {
+				if (event.matches) setMobileNavOpen(false);
+			});
 
 			const languageSwitch = document.querySelector('[data-language-switch]');
 			languageSwitch?.addEventListener('click', () => {

@@ -61,7 +61,7 @@ const t = useTranslations('en');
 	</head>
 	<body>
 		<main
-			class="admin-shell"
+			class:list={['admin-shell', { 'admin-shell-authenticated': Boolean(user) }]}
 			data-supabase-url={import.meta.env.SUPABASE_URL}
 			data-supabase-publishable-key={import.meta.env.SUPABASE_PUBLISHABLE_KEY}
 		>
@@ -69,23 +69,22 @@ const t = useTranslations('en');
 				<>
 					<header class="admin-header">
 						<div class="admin-header-brand">
-							<a class="footer-mark" href="/admin"><img src="/favicon.svg" width="64px" height="64px" class="monogram" alt="CA Monogram"></a>
+							<a class="footer-mark" href="/admin"><img src="/favicon.svg" width="48px" height="48px" class="monogram" alt="CA Monogram"></a>
 							<div class="admin-brand-labels">
 								<a class="admin-brand" href="/admin"><span data-i18n="portfolioManager">Portfolio manager</span><span>.</span></a>
 								<span class="admin-email">{user.email}</span>
 							</div>
 						</div>
 						<div class="admin-session">
+							<button class="language-link" type="button" data-admin-language-toggle aria-label="Language: Español" data-i18n-attr="aria-label:languageSwitchLabel" data-i18n="switchLanguage">Español</button>
 							<input class="theme-checkbox" type="checkbox" id="theme-toggle" />
 							<label class="theme-switch" for="theme-toggle">
 								<span class="theme-icon" aria-hidden="true">◐</span>
 								<span class="theme-label-light" data-i18n="themeDark">{t('themeDark')}</span>
 								<span class="theme-label-dark" data-i18n="themeLight">{t('themeLight')}</span>
 							</label>
-							<button class="admin-button admin-button-muted" type="button" data-admin-language-toggle aria-label="Language: Español" data-i18n-attr="aria-label:languageSwitchLabel" data-i18n="switchLanguage">Español</button>
 							<a class="admin-button admin-button-muted" href="/" data-i18n="seePortfolio">See portfolio</a>
 							<button class="admin-button admin-button-muted" type="button" data-sign-out data-i18n="signOut">Sign out</button>
-							<p class="admin-form-message" data-admin-status aria-live="polite"></p>
 						</div>
 					</header>
 					<div class="admin-intro">
@@ -167,13 +166,13 @@ const t = useTranslations('en');
 						<a class="admin-brand" href="/"><img src="/favicon.svg" width="" height="" class="monogram monogram--inclined" alt="CA Monogram"></a>
 					</div>
 					<div class="admin-login-top-buttons">
+						<button class="language-link" type="button" data-admin-language-toggle aria-label="Language: Español" data-i18n-attr="aria-label:languageSwitchLabel" data-i18n="switchLanguage">Español</button>
 						<input class="theme-checkbox" type="checkbox" id="theme-toggle" />
 						<label class="theme-switch" for="theme-toggle">
 							<span class="theme-icon" aria-hidden="true">◐</span>
 							<span class="theme-label-light" data-i18n="themeDark">{t('themeDark')}</span>
 							<span class="theme-label-dark" data-i18n="themeLight">{t('themeLight')}</span>
 						</label>
-						<button class="admin-button admin-button-muted" type="button" data-admin-language-toggle aria-label="Language: Español" data-i18n-attr="aria-label:languageSwitchLabel" data-i18n="switchLanguage">Español</button>
 					</div>
 					<p class="admin-kicker" data-i18n="privateWorkspace">Private workspace</p>
 					<h1 id="login-title" data-i18n="signIn">Sign in</h1>
@@ -187,6 +186,8 @@ const t = useTranslations('en');
 				</section>
 			)}
 		</main>
+
+		<div class="admin-toast-region" data-toast-region aria-label="Notifications" data-i18n-attr="aria-label:notifications"></div>
 
 		<dialog class="admin-confirm-dialog" data-confirm-dialog aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-description">
 			<div class="admin-confirm-card">
@@ -237,6 +238,73 @@ const t = useTranslations('en');
 				);
 			}
 
+			type AdminToastType = 'success' | 'error' | 'warning';
+			const pendingToastKey = 'portfolio-admin-pending-toast';
+
+			function showToast(message: string, type: AdminToastType = 'success') {
+				const region = document.querySelector<HTMLElement>('[data-toast-region]');
+				if (!region) return;
+
+				const toast = document.createElement('div');
+				toast.className = `admin-toast admin-toast-${type}`;
+				toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+				toast.setAttribute('aria-live', type === 'error' ? 'assertive' : 'polite');
+
+				const icon = document.createElement('span');
+				icon.className = 'admin-toast-icon';
+				icon.setAttribute('aria-hidden', 'true');
+				icon.textContent = type === 'success' ? '✓' : type === 'warning' ? '!' : '×';
+
+				const text = document.createElement('p');
+				text.className = 'admin-toast-message';
+				text.textContent = message;
+
+				const dismiss = document.createElement('button');
+				dismiss.className = 'admin-toast-dismiss';
+				dismiss.type = 'button';
+				dismiss.setAttribute('aria-label', translateAdmin('dismissNotification'));
+				dismiss.textContent = '×';
+
+				toast.append(icon, text, dismiss);
+				region.prepend(toast);
+
+				const removeToast = () => {
+					window.clearTimeout(timeout);
+					toast.classList.add('admin-toast-leaving');
+					window.setTimeout(() => toast.remove(), 180);
+				};
+				const timeout = window.setTimeout(removeToast, type === 'error' ? 8000 : 5000);
+				dismiss.addEventListener('click', removeToast);
+			}
+
+			function queueToast(type: AdminToastType, message: string) {
+				sessionStorage.setItem(pendingToastKey, JSON.stringify({ type, message }));
+			}
+
+			function restorePendingToast() {
+				const pending = sessionStorage.getItem(pendingToastKey);
+				if (!pending) return;
+				sessionStorage.removeItem(pendingToastKey);
+
+				let value: unknown;
+				try {
+					value = JSON.parse(pending);
+				} catch (error) {
+					console.error('Could not restore the pending admin notification.', error);
+					return;
+				}
+				if (
+					typeof value === 'object' &&
+					value !== null &&
+					'type' in value &&
+					(value.type === 'success' || value.type === 'error' || value.type === 'warning') &&
+					'message' in value &&
+					typeof value.message === 'string'
+				) {
+					showToast(value.message, value.type);
+				}
+			}
+
 			function applyAdminLanguage() {
 				document.documentElement.lang = adminLocale;
 				document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((element) => {
@@ -256,6 +324,7 @@ const t = useTranslations('en');
 			}
 
 			applyAdminLanguage();
+			restorePendingToast();
 			document.querySelectorAll<HTMLButtonElement>('[data-admin-language-toggle]').forEach((button) => {
 				button.addEventListener('click', () => {
 					adminLocale = adminLocale === 'en' ? 'es' : 'en';
@@ -344,13 +413,12 @@ const t = useTranslations('en');
 			});
 
 			document.querySelector<HTMLButtonElement>('[data-sign-out]')?.addEventListener('click', async () => {
-				const message = document.querySelector<HTMLElement>('[data-admin-status]');
 				try {
 					const { error } = await supabase.auth.signOut();
 					if (error) throw error;
 					window.location.assign('/admin');
 				} catch (error) {
-					if (message) message.textContent = error instanceof Error ? error.message : translateAdmin('signOutFailed');
+					showToast(error instanceof Error ? error.message : translateAdmin('signOutFailed'), 'error');
 				}
 			});
 
@@ -420,7 +488,7 @@ const t = useTranslations('en');
 								const errorMessage =
 									typeof result === 'object' && result !== null && 'error' in result && typeof result.error === 'string'
 										? result.error
-										: 'Could not update visibility.';
+										: translateAdmin('couldNotUpdateVisibility');
 								throw new Error(errorMessage);
 							}
 							visibilityButton.dataset.toggleVisible = String(nextVisible);
@@ -441,9 +509,15 @@ const t = useTranslations('en');
 									? translateAdmin(isProject ? 'hideProject' : 'hideCertification')
 									: translateAdmin(isProject ? 'showProject' : 'showCertification'),
 							);
+							const visibilityToastKey = isProject
+								? nextVisible ? 'projectShown' : 'projectHidden'
+								: nextVisible ? 'certificationShown' : 'certificationHidden';
+							showToast(translateAdmin(visibilityToastKey));
 						} catch (error) {
 							const message = record.querySelector<HTMLElement>('.admin-form-message');
-							if (message) message.textContent = error instanceof Error ? error.message : 'Could not update visibility.';
+							const errorMessage = error instanceof Error ? error.message : translateAdmin('couldNotUpdateVisibility');
+							if (message) message.textContent = errorMessage;
+							showToast(errorMessage, 'error');
 						} finally {
 							visibilityButton.disabled = false;
 						}
@@ -471,7 +545,7 @@ const t = useTranslations('en');
 					});
 				});
 
-				document.querySelectorAll<HTMLElement>('[data-record-resource]').forEach((record) => {
+				document.querySelectorAll<HTMLDetailsElement>('[data-record-resource]').forEach((record) => {
 					record.addEventListener('dragover', (event) => {
 						if (!(event instanceof DragEvent)) return;
 						event.preventDefault();
@@ -514,10 +588,12 @@ const t = useTranslations('en');
 								const errorMessage =
 									typeof result === 'object' && result !== null && 'error' in result && typeof result.error === 'string'
 										? result.error
-										: 'Could not reorder records.';
+										: translateAdmin('couldNotReorderRecords');
 								throw new Error(errorMessage);
 							}
+							showToast(translateAdmin(record.dataset.recordResource === 'projects' ? 'projectsReordered' : 'certificationsReordered'));
 						} catch (error) {
+							queueToast('error', error instanceof Error ? error.message : translateAdmin('couldNotReorderRecords'));
 							window.location.reload();
 						}
 					});
@@ -719,7 +795,7 @@ const t = useTranslations('en');
 						.filter((social) => social.label && social.url);
 				}
 
-				for (const key of ['video_url', 'pdf_url', 'repo_url', 'live_url', 'expiration_date', 'credential_id', 'credential_url', 'image_url', 'avatar_url', 'resume_pdf_url', 'cover_image_url']) {
+				for (const key of ['video_url', 'pdf_url', 'repo_url', 'live_url', 'expiration_date', 'credential_id', 'credential_url', 'image_url', 'avatar_url', 'resume_pdf_url', 'resume_pdf_es_url', 'cover_image_url']) {
 					if (payload[key] === '') payload[key] = null;
 				}
 
@@ -837,6 +913,12 @@ const t = useTranslations('en');
 					if (activeAdminTab?.dataset.adminTab) {
 						sessionStorage.setItem(activeAdminTabKey, activeAdminTab.dataset.adminTab);
 					}
+					const successKey = resource === 'profile'
+						? 'profileSaved'
+						: resource === 'projects'
+							? method === 'POST' ? 'projectCreated' : 'projectUpdated'
+							: method === 'POST' ? 'certificationCreated' : 'certificationUpdated';
+					queueToast('success', translateAdmin(successKey));
 					window.location.reload();
 				} catch (error) {
 					let messageText = error instanceof Error ? error.message : translateAdmin('couldNotSaveRecord');
@@ -849,6 +931,7 @@ const t = useTranslations('en');
 						}
 					}
 					if (message) message.textContent = messageText;
+					showToast(messageText, 'error');
 					if (submitButton) submitButton.disabled = false;
 				}
 			}
@@ -947,14 +1030,19 @@ const t = useTranslations('en');
 					}
 
 					if (cleanupErrors.length > 0) {
-						if (message) message.textContent = `Record deleted, but some files could not be removed: ${cleanupErrors.join('; ')}`;
+						const cleanupMessage = translateAdmin('recordDeletedMediaCleanupFailed', { errors: cleanupErrors.join('; ') });
+						if (message) message.textContent = cleanupMessage;
+						showToast(cleanupMessage, 'warning');
 						form.querySelector<HTMLButtonElement>('[data-delete-record]')?.remove();
 						return;
 					}
 
+					showToast(translateAdmin(resource === 'projects' ? 'projectDeleted' : 'certificationDeleted'));
 					form.closest('details')?.remove();
 				} catch (error) {
-					if (message) message.textContent = error instanceof Error ? error.message : 'Could not delete this record.';
+					const errorMessage = error instanceof Error ? error.message : translateAdmin('couldNotDeleteRecord');
+					if (message) message.textContent = errorMessage;
+					showToast(errorMessage, 'error');
 				}
 			}
 

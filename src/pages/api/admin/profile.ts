@@ -24,13 +24,14 @@ export const POST: APIRoute = async ({ locals, request }) => {
 	const email = requiredText(body.email);
 	const avatarUrl = storageUrl(body.avatar_url, 'portfolio-images');
 	const resumeUrl = storageUrl(body.resume_pdf_url, 'portfolio-pdfs');
+	const resumeEsUrl = storageUrl(body.resume_pdf_es_url, 'portfolio-pdfs');
 	const socialsValue = body.socials;
 
 	if (!name || !roleEn || !roleEs || !heroBioEn || !heroBioEs || !aboutEn || !aboutEs || !heroNoteEn || !heroNoteEs || location === undefined || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
 		return Response.json({ error: 'Complete all required profile fields with a valid email address.' }, { status: 400 });
 	}
 
-	if (avatarUrl === undefined || resumeUrl === undefined) {
+	if (avatarUrl === undefined || resumeUrl === undefined || resumeEsUrl === undefined) {
 		return Response.json({ error: 'Profile media URLs must be valid HTTP or HTTPS URLs.' }, { status: 400 });
 	}
 
@@ -60,6 +61,7 @@ export const POST: APIRoute = async ({ locals, request }) => {
 				email,
 				avatar_url: avatarUrl,
 				resume_pdf_url: resumeUrl,
+				resume_pdf_es_url: resumeEsUrl,
 				socials,
 			},
 			{ onConflict: 'id' },

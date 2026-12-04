@@ -18,6 +18,7 @@ export type ProfileRow = {
 	email: string;
 	avatar_url: string | null;
 	resume_pdf_url: string | null;
+	resume_pdf_es_url: string | null;
 	socials: SocialLink[];
 	updated_at: string;
 };

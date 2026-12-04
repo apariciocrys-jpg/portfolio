@@ -45,13 +45,22 @@ const socials = profile?.socials.length ? profile.socials : [{ label: '', url: '
 				{profile?.avatar_url && <button class="admin-button admin-button-muted" type="button" data-remove-storage="avatar_url" data-i18n="removeAvatar">Remove avatar</button>}
 			</div>
 			<div class="admin-media-field">
-				<label for="profile-resume"><span data-i18n="resumePdf">Résumé PDF</span> <span class="admin-help" data-i18n="max20Mb">(max 20 MB)</span></label>
-				<input id="profile-resume" type="file" accept="application/pdf" data-storage-field="resume_pdf_url" data-storage-bucket="portfolio-pdfs" />
+				<label for="profile-resume-en"><span data-i18n="resumePdfEnglish">Résumé PDF — English</span> <span class="admin-help" data-i18n="max20Mb">(max 20 MB)</span></label>
+				<input id="profile-resume-en" type="file" accept="application/pdf" data-storage-field="resume_pdf_url" data-storage-bucket="portfolio-pdfs" />
 				<input type="hidden" name="resume_pdf_url" value={profile?.resume_pdf_url ?? ''} data-original-url={profile?.resume_pdf_url ?? ''} />
 				<div class="admin-media-preview" data-preview-for="resume_pdf_url">
 					{profile?.resume_pdf_url ? <a href={profile.resume_pdf_url} target="_blank" rel="noopener noreferrer" data-i18n="openCurrentResume">Open current résumé</a> : <span data-i18n="noResumeUploaded">No résumé uploaded</span>}
 				</div>
 				{profile?.resume_pdf_url && <button class="admin-button admin-button-muted" type="button" data-remove-storage="resume_pdf_url" data-i18n="removeResume">Remove résumé</button>}
+			</div>
+			<div class="admin-media-field">
+				<label for="profile-resume-es"><span data-i18n="resumePdfSpanish">Résumé PDF — Spanish</span> <span class="admin-help" data-i18n="max20Mb">(max 20 MB)</span></label>
+				<input id="profile-resume-es" type="file" accept="application/pdf" data-storage-field="resume_pdf_es_url" data-storage-bucket="portfolio-pdfs" />
+				<input type="hidden" name="resume_pdf_es_url" value={profile?.resume_pdf_es_url ?? ''} data-original-url={profile?.resume_pdf_es_url ?? ''} />
+				<div class="admin-media-preview" data-preview-for="resume_pdf_es_url">
+					{profile?.resume_pdf_es_url ? <a href={profile.resume_pdf_es_url} target="_blank" rel="noopener noreferrer" data-i18n="openCurrentResume">Open current résumé</a> : <span data-i18n="noResumeUploaded">No résumé uploaded</span>}
+				</div>
+				{profile?.resume_pdf_es_url && <button class="admin-button admin-button-muted" type="button" data-remove-storage="resume_pdf_es_url" data-i18n="removeResume">Remove résumé</button>}
 			</div>
 		</div>
 	</section>

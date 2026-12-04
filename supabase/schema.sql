@@ -22,6 +22,7 @@ alter table public.profile add column if not exists hero_bio_en text;
 alter table public.profile add column if not exists hero_bio_es text;
 alter table public.profile add column if not exists about_en text;
 alter table public.profile add column if not exists about_es text;
+alter table public.profile add column if not exists resume_pdf_es_url text;
 
 do $$
 begin

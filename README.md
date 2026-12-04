@@ -6,7 +6,7 @@ An English-default, Spanish-language portfolio built with Astro, Supabase, and t
 
 1. Create a Supabase project.
 2. Open the Supabase SQL Editor and run [`supabase/schema.sql`](./supabase/schema.sql). This creates the tables, public-read/authenticated-write RLS policies, public media buckets, and starter profile/project records.
-   If you already ran an earlier version of this schema, run the updated file again to add the hero-note fields, project image gallery, and project/certification visibility fields.
+   If you already ran an earlier version of this schema, run the updated file again to add the Spanish résumé field, hero-note fields, project image gallery, and project/certification visibility fields.
 3. In Supabase Authentication, create the owner account manually and turn off public email sign-ups. The app intentionally has no sign-up flow; authenticated users are allowed to edit portfolio data by the database policies.
 4. Copy `.env.example` to `.env` and set the project URL and public anon key from Supabase **Project Settings → API**:
 
@@ -32,6 +32,6 @@ The anon key is intended for browser/public access and is protected by RLS. **Ne
 
 ## Managing content and media
 
-Sign in at `/admin` with the owner email and password. The dashboard edits the bilingual profile, projects, and certifications. It uploads images, videos, and PDFs directly to the three public Supabase Storage buckets created by the SQL file. Replacing or deleting a record removes its old Storage files after the database change succeeds.
+Sign in at `/admin` with the owner email and password. The dashboard edits the bilingual profile, projects, and certifications. Upload separate English and Spanish résumé PDFs in the profile editor; each public-language version downloads its matching file. The dashboard uploads images, videos, and PDFs directly to the three public Supabase Storage buckets created by the SQL file. Replacing or deleting a record removes its old Storage files after the database change succeeds.
 
 All portfolio records are stored in Supabase; the former local Markdown/JSON content collections are no longer used. Add records and upload up to 10 project images, one demo video, and one PDF from the admin dashboard. Select one project image as its cover. Public demo videos open in a modal player; the site link is shown separately. Projects and certifications can be hidden from the public site without deleting them.
