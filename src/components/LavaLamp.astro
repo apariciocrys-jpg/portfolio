@@ -1,0 +1,43 @@
+<div class="bgx-lava-lamp" aria-hidden="true">
+	<svg class="bgx-lava-lamp-svg" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+		<defs>
+			<filter
+				id="bgx-lava-lamp-goo"
+				x="-20%"
+				y="-20%"
+				width="140%"
+				height="140%"
+				filterUnits="userSpaceOnUse"
+				color-interpolation-filters="sRGB"
+			>
+				<feGaussianBlur in="SourceGraphic" stdDeviation="16" result="blur" />
+				<feColorMatrix
+					in="blur"
+					type="matrix"
+					values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10"
+				/>
+			</filter>
+			<linearGradient id="bgx-lava-lamp-gradient" x1="0" y1="0" x2="0" y2="1">
+				<stop class="bgx-lava-lamp-stop-top" offset="0%" />
+				<stop class="bgx-lava-lamp-stop-mid" offset="50%" />
+				<stop class="bgx-lava-lamp-stop-bottom" offset="100%" />
+			</linearGradient>
+			<mask id="bgx-lava-lamp-mask" x="-20%" y="-20%" width="140%" height="140%" maskUnits="userSpaceOnUse">
+				<rect x="-20%" y="-20%" width="140%" height="140%" fill="#000" />
+				<g class="bgx-lava-lamp-wax" filter="url(#bgx-lava-lamp-goo)" fill="#fff">
+					<rect class="bgx-lava-lamp-anchor-top" x="-10%" width="120%" />
+					<ellipse class="bgx-lava-lamp-pool-top" cx="50%" cy="0" rx="60%" />
+					<rect class="bgx-lava-lamp-anchor-bottom" x="-10%" width="120%" />
+					<ellipse class="bgx-lava-lamp-pool-bottom" cx="50%" cy="100%" rx="60%" />
+					<g class="bgx-lava-lamp-bubble"><ellipse /></g>
+					<g class="bgx-lava-lamp-bubble"><ellipse /></g>
+					<g class="bgx-lava-lamp-bubble"><ellipse /></g>
+					<g class="bgx-lava-lamp-bubble"><ellipse /></g>
+					<g class="bgx-lava-lamp-bubble"><ellipse /></g>
+					<g class="bgx-lava-lamp-bubble"><ellipse /></g>
+				</g>
+			</mask>
+		</defs>
+		<rect width="100%" height="100%" fill="url(#bgx-lava-lamp-gradient)" mask="url(#bgx-lava-lamp-mask)" />
+	</svg>
+</div>
