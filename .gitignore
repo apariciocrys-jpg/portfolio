@@ -3,6 +3,7 @@ dist/
 .vercel/
 # generated types
 .astro/
+supabase/.temp/
 
 # dependencies
 node_modules/

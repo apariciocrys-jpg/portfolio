@@ -286,6 +286,40 @@
 	padding-inline: 0;
 }
 
+.admin-panel-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+	padding: 18px 20px;
+}
+
+.admin-panel-header .admin-panel-title {
+	padding: 0;
+}
+
+.admin-featured-counter {
+	display: inline-flex;
+	align-items: center;
+	padding: 5px 11px;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	background: var(--surface);
+	color: var(--muted);
+	font-family: "Fira Code", monospace;
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.3;
+}
+
+.admin-featured-counter.is-full {
+	border-color: var(--accent);
+	background: var(--accent-soft);
+	color: var(--accent);
+	font-weight: 500;
+}
+
 .admin-panel-title {
 	margin: 0;
 	padding: 18px 20px;
@@ -378,8 +412,18 @@
 }
 
 .admin-icon-button:hover {
-	border-color: var(--cerulean);
-	color: var(--cerulean);
+	border-color: var(--accent);
+	color: var(--accent);
+}
+
+.admin-featured-button.is-featured {
+	border-color: var(--accent);
+	background: var(--accent-soft);
+	color: var(--accent);
+}
+
+.admin-featured-button.is-featured svg {
+	fill: currentColor;
 }
 
 .admin-icon-button-danger:hover {

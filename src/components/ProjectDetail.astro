@@ -15,7 +15,7 @@ interface Props {
 
 const { lang, project, previousProject, nextProject, adminAuthenticated } = Astro.props;
 const t = useTranslations(lang);
-const projectsHref = `${getRelativeLocaleUrl(lang)}#projects`;
+const projectsHref = getRelativeLocaleUrl(lang, 'projects');
 const title = lang === 'es' ? project.title_es : project.title_en;
 const summary = lang === 'es' ? project.summary_es : project.summary_en;
 const description = lang === 'es' ? project.description_es : project.description_en;

@@ -20,6 +20,7 @@ const { certification } = Astro.props;
 		<label><span data-i18n="credentialId">Credential ID</span><input name="credential_id" value={certification?.credential_id ?? ''} /></label>
 		<label><span data-i18n="credentialUrl">Credential URL</span><input name="credential_url" type="url" value={certification?.credential_url ?? ''} /></label>
 		<label class="admin-checkbox"><input name="is_visible" type="checkbox" checked={certification?.is_visible ?? true} /> <span data-i18n="showOnPublicSite">Show on public site</span></label>
+		<label class="admin-checkbox"><input name="is_featured" type="checkbox" checked={certification?.is_featured ?? false} /> <span data-i18n="featureOnHome">Feature on home carousel (max 5)</span></label>
 	</div>
 
 	<div class="admin-field-grid admin-media-grid">

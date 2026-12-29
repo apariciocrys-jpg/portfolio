@@ -1,0 +1,12 @@
+---
+export const prerender = false;
+
+import CertificationsCatalog from '../../components/CertificationsCatalog.astro';
+import { readAdminSession } from '../../lib/supabase/session';
+
+const session = await readAdminSession(Astro.locals.supabase);
+if (session.kind === 'error') throw new Error(`Could not verify admin session: ${session.message}`);
+if (session.kind === 'invalid') return Astro.redirect('/?toast=admin-session');
+---
+
+<CertificationsCatalog lang="en" adminAuthenticated={session.kind === 'authenticated'} />

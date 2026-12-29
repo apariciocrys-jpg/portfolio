@@ -225,11 +225,301 @@ const showAdminSessionToast = Astro.url.searchParams.get('toast') === 'admin-ses
 				}
 			});
 
+			const demoDialog = document.querySelector('[data-demo-dialog]');
+			const demoPlayer = demoDialog?.querySelector('[data-demo-player]');
+			const demoTitle = demoDialog?.querySelector('[data-demo-title]');
+
+			const carouselControllers = new WeakMap();
+
+			const createClone = (node) => {
+				const clone = node.cloneNode(true);
+				clone.dataset.carouselClone = 'true';
+				clone.setAttribute('aria-hidden', 'true');
+				clone.classList.remove('reveal-on-scroll', 'is-hidden');
+				clone.classList.add('is-visible');
+				clone.querySelectorAll('a, button, input, select, textarea, [tabindex]').forEach((el) => {
+					el.setAttribute('tabindex', '-1');
+				});
+				clone.querySelectorAll('img[loading="lazy"]').forEach((img) => {
+					img.setAttribute('loading', 'eager');
+				});
+				return clone;
+			};
+
+			const initInfiniteCarousel = (carousel) => {
+				const track = carousel.firstElementChild;
+				if (!track) return null;
+
+				const originals = Array.from(track.children).filter((child) => !child.hasAttribute('data-carousel-clone'));
+				if (originals.length <= 1) return null;
+
+				const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+				const speedPxPerSec = Number(carousel.dataset.carouselSpeed) || (carousel.classList.contains('project-carousel') ? 48 : 44);
+				const wrapOffset = (value) => (setWidth > 0 ? ((value % setWidth) + setWidth) % setWidth : 0);
+				const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+				let isInfinite = false;
+				let setWidth = 0;
+				let cardStep = 0;
+				let offset = 0;
+				let lastFrameTime = null;
+				let rafId = null;
+				let isPaused = false;
+				let isInViewport = true;
+				let isHovered = false;
+				let isFocused = false;
+				let isDragging = false;
+				let dragStartX = 0;
+				let dragStartOffset = 0;
+				let dragMoved = false;
+				let suppressClick = false;
+				let resumeTimeout = null;
+				let tween = null;
+
+				const applyTransform = () => {
+					track.style.transform = `translate3d(${-offset}px, 0, 0)`;
+				};
+
+				const measureMetrics = () => {
+					const gap = Number.parseFloat(getComputedStyle(track).gap) || 0;
+					const firstOriginal = originals[0];
+					const lastOriginal = originals[originals.length - 1];
+					const singleSetWidth = lastOriginal.offsetLeft + lastOriginal.offsetWidth + gap - firstOriginal.offsetLeft;
+					cardStep = firstOriginal.getBoundingClientRect().width + gap;
+					return { singleSetWidth, gap };
+				};
+
+				const syncControls = (shouldShow) => {
+					document.querySelectorAll(`.carousel-controls [aria-controls="${carousel.id}"]`).forEach((btn) => {
+						const controls = btn.closest('.carousel-controls');
+						if (controls) controls.hidden = !shouldShow;
+					});
+				};
+
+				const stopLoop = () => {
+					if (rafId !== null) {
+						window.cancelAnimationFrame(rafId);
+						rafId = null;
+					}
+					lastFrameTime = null;
+				};
+
+				const shouldAutoDrift = () =>
+					isInfinite &&
+					!prefersReducedMotion() &&
+					!isPaused &&
+					!isHovered &&
+					!isFocused &&
+					!isDragging &&
+					isInViewport &&
+					!document.hidden &&
+					!demoDialog?.open;
+
+				const tick = (now) => {
+					if (lastFrameTime === null) lastFrameTime = now;
+					const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+					lastFrameTime = now;
+
+					if (tween) {
+						tween.elapsed += dt;
+						const progress = Math.min(tween.elapsed / tween.duration, 1);
+						offset = wrapOffset(tween.start + easeOutCubic(progress) * tween.delta);
+						applyTransform();
+						if (progress >= 1) tween = null;
+					} else if (shouldAutoDrift()) {
+						offset = wrapOffset(offset + speedPxPerSec * dt);
+						applyTransform();
+					}
+
+					if (tween || shouldAutoDrift()) {
+						rafId = window.requestAnimationFrame(tick);
+					} else {
+						stopLoop();
+					}
+				};
+
+				const ensureLoop = () => {
+					if (rafId === null && (tween || shouldAutoDrift())) {
+						lastFrameTime = null;
+						rafId = window.requestAnimationFrame(tick);
+					}
+				};
+
+				const pause = () => {
+					isPaused = true;
+					if (!tween) stopLoop();
+				};
+
+				const start = () => {
+					isPaused = false;
+					ensureLoop();
+				};
+
+				const scheduleResume = (delay = 2500) => {
+					if (resumeTimeout) window.clearTimeout(resumeTimeout);
+					isPaused = true;
+					resumeTimeout = window.setTimeout(() => {
+						resumeTimeout = null;
+						isPaused = false;
+						ensureLoop();
+					}, delay);
+				};
+
+				const step = (direction, smooth = true) => {
+					if (!isInfinite || cardStep <= 0) return;
+					const delta = direction * cardStep;
+					if (!smooth || prefersReducedMotion()) {
+						tween = null;
+						offset = wrapOffset(offset + delta);
+						applyTransform();
+						return;
+					}
+					tween = {
+						start: offset,
+						delta,
+						elapsed: 0,
+						duration: 0.45,
+					};
+					ensureLoop();
+				};
+
+				const rebuildClones = () => {
+					track.querySelectorAll('[data-carousel-clone]').forEach((node) => node.remove());
+					const { singleSetWidth } = measureMetrics();
+					if (singleSetWidth <= 0) return;
+					setWidth = singleSetWidth;
+					const copiesNeeded = Math.max(1, Math.ceil(carousel.clientWidth / setWidth));
+					const frag = document.createDocumentFragment();
+					for (let i = 0; i < copiesNeeded; i++) {
+						originals.forEach((node) => {
+							frag.append(createClone(node));
+						});
+					}
+					track.append(frag);
+					isInfinite = true;
+					carousel.dataset.infiniteReady = 'true';
+					offset = wrapOffset(offset);
+					applyTransform();
+					syncControls(true);
+					ensureLoop();
+				};
+
+				rebuildClones();
+
+				carousel.addEventListener('pointerenter', (event) => {
+					if (event.pointerType === 'mouse') {
+						isHovered = true;
+						if (!tween) stopLoop();
+					}
+				});
+				carousel.addEventListener('pointerleave', (event) => {
+					if (event.pointerType === 'mouse') {
+						isHovered = false;
+						ensureLoop();
+					}
+				});
+				carousel.addEventListener('focusin', () => {
+					isFocused = true;
+					if (!tween) stopLoop();
+				});
+				carousel.addEventListener('focusout', () => {
+					window.setTimeout(() => {
+						isFocused = carousel.contains(document.activeElement);
+						ensureLoop();
+					}, 0);
+				});
+
+				carousel.addEventListener('wheel', (event) => {
+					if (!isInfinite || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+					event.preventDefault();
+					tween = null;
+					offset = wrapOffset(offset + event.deltaX);
+					applyTransform();
+					scheduleResume(2000);
+				}, { passive: false });
+
+				carousel.addEventListener('pointerdown', (event) => {
+					if (!isInfinite || event.button !== 0 || event.pointerType === 'mouse') return;
+					isDragging = true;
+					dragMoved = false;
+					dragStartX = event.clientX;
+					dragStartOffset = offset;
+					tween = null;
+					stopLoop();
+				}, { passive: true });
+				carousel.addEventListener('pointermove', (event) => {
+					if (!isDragging) return;
+					const dx = event.clientX - dragStartX;
+					if (Math.abs(dx) > 6) dragMoved = true;
+					offset = wrapOffset(dragStartOffset - dx);
+					applyTransform();
+				}, { passive: true });
+				const endDrag = () => {
+					if (!isDragging) return;
+					isDragging = false;
+					if (dragMoved) {
+						suppressClick = true;
+						window.setTimeout(() => { suppressClick = false; }, 0);
+					}
+					scheduleResume(2200);
+				};
+				carousel.addEventListener('pointerup', endDrag, { passive: true });
+				carousel.addEventListener('pointercancel', endDrag, { passive: true });
+				carousel.addEventListener('click', (event) => {
+					if (suppressClick) {
+						event.preventDefault();
+						event.stopPropagation();
+						suppressClick = false;
+					}
+				}, true);
+
+				if ('IntersectionObserver' in window) {
+					const visibilityObserver = new IntersectionObserver((entries) => {
+						for (const entry of entries) {
+							isInViewport = entry.isIntersecting;
+							if (isInViewport) {
+								ensureLoop();
+							} else if (!tween) {
+								stopLoop();
+							}
+						}
+					}, { threshold: 0.05 });
+					visibilityObserver.observe(carousel);
+				}
+
+				if ('ResizeObserver' in window) {
+					let lastClientWidth = carousel.clientWidth;
+					const resizeObserver = new ResizeObserver(() => {
+						if (carousel.clientWidth !== lastClientWidth) {
+							lastClientWidth = carousel.clientWidth;
+							rebuildClones();
+						}
+					});
+					resizeObserver.observe(carousel);
+				} else {
+					window.addEventListener('resize', rebuildClones);
+				}
+
+				const api = { pause, start, scheduleResume, step };
+				carouselControllers.set(carousel, api);
+				return api;
+			};
+
+			document.querySelectorAll('[data-carousel-autoplay]').forEach((carousel) => {
+				initInfiniteCarousel(carousel);
+			});
+
 			document.querySelectorAll('[data-carousel-scroll]').forEach((button) => {
 				button.addEventListener('click', () => {
 					const carousel = document.getElementById(button.getAttribute('aria-controls') ?? '');
 					if (!carousel) return;
 					const direction = Number(button.getAttribute('data-carousel-scroll'));
+					const controller = carouselControllers.get(carousel);
+					if (controller) {
+						controller.step(direction, true);
+						controller.scheduleResume(2500);
+						return;
+					}
 					carousel.scrollBy({
 						left: direction * carousel.clientWidth * 0.8,
 						behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
@@ -237,10 +527,22 @@ const showAdminSessionToast = Astro.url.searchParams.get('toast') === 'admin-ses
 				});
 			});
 
+			document.addEventListener('visibilitychange', () => {
+				document.querySelectorAll('[data-carousel-autoplay]').forEach((carousel) => {
+					const controller = carouselControllers.get(carousel);
+					if (!controller) return;
+					if (document.hidden) {
+						controller.pause();
+					} else {
+						controller.start();
+					}
+				});
+			});
+
 			document.querySelectorAll('.carousel-controls').forEach((controls) => {
 				const targetId = controls.querySelector('[data-carousel-scroll]')?.getAttribute('aria-controls');
 				const carousel = targetId ? document.getElementById(targetId) : null;
-				if (!carousel) return;
+				if (!carousel || carousel.hasAttribute('data-carousel-autoplay')) return;
 
 				const syncControlsVisibility = () => {
 					controls.hidden = carousel.scrollWidth <= carousel.clientWidth + 1;
@@ -269,19 +571,17 @@ const showAdminSessionToast = Astro.url.searchParams.get('toast') === 'admin-ses
 				revealTargets.forEach((element) => revealObserver.observe(element));
 			}
 
-			const demoDialog = document.querySelector('[data-demo-dialog]');
-			const demoPlayer = demoDialog?.querySelector('[data-demo-player]');
-			const demoTitle = demoDialog?.querySelector('[data-demo-title]');
-			document.querySelectorAll('[data-demo-open]').forEach((button) => {
-				button.addEventListener('click', () => {
-					const videoUrl = button.dataset.videoUrl;
-					if (!demoDialog || !demoPlayer || !demoTitle || !videoUrl) return;
-					demoTitle.textContent = button.dataset.videoTitle ?? '';
-					demoPlayer.src = videoUrl;
-					demoPlayer.poster = button.dataset.videoPoster ?? '';
-					demoDialog.showModal();
-					demoPlayer.play()?.catch(() => {});
-				});
+			document.addEventListener('click', (event) => {
+				const button = event.target instanceof Element ? event.target.closest('[data-demo-open]') : null;
+				if (!button) return;
+				const videoUrl = button.dataset.videoUrl;
+				if (!demoDialog || !demoPlayer || !demoTitle || !videoUrl) return;
+				demoTitle.textContent = button.dataset.videoTitle ?? '';
+				demoPlayer.src = videoUrl;
+				demoPlayer.poster = button.dataset.videoPoster ?? '';
+				document.querySelectorAll('[data-carousel-autoplay]').forEach((carousel) => carouselControllers.get(carousel)?.pause());
+				demoDialog.showModal();
+				demoPlayer.play()?.catch(() => {});
 			});
 			document.querySelector('[data-demo-close]')?.addEventListener('click', () => demoDialog?.close());
 			demoDialog?.addEventListener('click', (event) => {
@@ -292,6 +592,11 @@ const showAdminSessionToast = Astro.url.searchParams.get('toast') === 'admin-ses
 				demoPlayer?.removeAttribute('src');
 				demoPlayer?.removeAttribute('poster');
 				demoPlayer?.load();
+				document.querySelectorAll('[data-carousel-autoplay]').forEach((carousel) => {
+					if (!carousel.matches(':hover') && !carousel.contains(document.activeElement)) {
+						carouselControllers.get(carousel)?.start();
+					}
+				});
 			});
 		</script>
 	</body>

@@ -728,6 +728,69 @@ input {
 	font-weight: 500;
 }
 
+.section-catalog-link {
+	min-height: 42px;
+	gap: 10px;
+	padding-inline: 16px;
+	border-radius: 999px;
+	white-space: nowrap;
+}
+
+.catalog-section {
+	padding-block: 45px 100px;
+}
+
+.catalog-back-link {
+	margin-bottom: 38px;
+}
+
+.catalog-heading {
+	margin-bottom: 40px;
+}
+
+.catalog-heading h1 {
+	margin: 0;
+	font-size: clamp(38px, 5vw, 62px);
+	font-weight: 500;
+	letter-spacing: -0.07em;
+	line-height: 1.05;
+}
+
+.catalog-count {
+	font-family: "Fira Code", monospace;
+	font-size: 14px;
+	white-space: nowrap;
+}
+
+.catalog-grid {
+	display: grid;
+	align-items: stretch;
+}
+
+.catalog-grid-projects {
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+	gap: 24px;
+}
+
+.catalog-grid-certifications {
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+	gap: 20px;
+}
+
+.catalog-grid .project-card {
+	flex: initial;
+	width: 100%;
+	height: 100%;
+	min-height: 460px;
+}
+
+.catalog-grid .certification-card {
+	flex: initial;
+	width: 100%;
+	height: 100%;
+	min-height: 400px;
+}
+
 .carousel-controls {
 	display: flex;
 	gap: 8px;
@@ -771,6 +834,25 @@ input {
 	scrollbar-color: var(--accent-soft) var(--surface);
 	scrollbar-width: thin;
 	overscroll-behavior-x: contain;
+}
+
+.project-carousel[data-infinite-ready],
+.certification-carousel[data-infinite-ready] {
+	overflow: hidden;
+	padding-top: 8px;
+	scroll-snap-type: none;
+	scrollbar-width: none;
+	touch-action: pan-y;
+}
+
+.project-carousel[data-infinite-ready] > .project-track,
+.certification-carousel[data-infinite-ready] > .certification-track {
+	will-change: transform;
+}
+
+.project-carousel[data-infinite-ready]::-webkit-scrollbar,
+.certification-carousel[data-infinite-ready]::-webkit-scrollbar {
+	display: none;
 }
 
 .project-carousel:focus-visible {
@@ -1899,8 +1981,42 @@ input {
 	.section-heading-aside {
 		align-items: center;
 		justify-content: space-between;
+		flex-wrap: wrap;
 		gap: 12px;
 		margin-top: 14px;
+	}
+
+	.section-catalog-link {
+		font-size: 11px;
+		padding-inline: 14px;
+	}
+
+	.catalog-section {
+		padding-block: 32px 70px;
+	}
+
+	.catalog-back-link {
+		margin-bottom: 28px;
+	}
+
+	.catalog-heading {
+		margin-bottom: 28px;
+	}
+
+	.catalog-grid-projects,
+	.catalog-grid-certifications {
+		grid-template-columns: 1fr;
+		gap: 16px;
+	}
+
+	.catalog-grid .project-card {
+		height: auto;
+		min-height: 0;
+	}
+
+	.catalog-grid .certification-card {
+		height: auto;
+		min-height: 0;
 	}
 
 	.section-aside {
