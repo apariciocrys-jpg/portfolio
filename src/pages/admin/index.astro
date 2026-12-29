@@ -1077,7 +1077,7 @@ const t = useTranslations('en');
 			function bucketForField(field: string): string {
 				if (field === 'avatar_url' || field === 'cover_image_url' || field === 'image_url') return 'portfolio-images';
 				if (field === 'video_url') return 'portfolio-videos';
-				if (field.endsWith('_pdf_url') || field === 'pdf_url') return 'portfolio-pdfs';
+				if (field.endsWith('_pdf_url') || field === 'resume_pdf_es_url' || field === 'pdf_url') return 'portfolio-pdfs';
 				throw new Error(`Unsupported media field: ${field}`);
 			}
 
