@@ -43,6 +43,7 @@ export type ProjectRow = {
 	show_repo_url: boolean;
 	show_pdf_url: boolean;
 	is_visible: boolean;
+	is_featured: boolean;
 	display_order: number;
 	created_at: string;
 	updated_at: string;
@@ -60,6 +61,7 @@ export type CertificationRow = {
 	image_url: string | null;
 	pdf_url: string | null;
 	is_visible: boolean;
+	is_featured: boolean;
 	display_order: number;
 	created_at: string;
 	updated_at: string;

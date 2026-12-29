@@ -4,7 +4,12 @@ export const prerender = false;
 import BaseLayout from '../../components/BaseLayout.astro';
 import ProjectDetail from '../../components/ProjectDetail.astro';
 import { useTranslations } from '../../i18n/ui';
+import { readAdminSession } from '../../lib/supabase/session';
 import type { ProjectRow } from '../../lib/supabase/database.types';
+
+const session = await readAdminSession(Astro.locals.supabase);
+if (session.kind === 'error') throw new Error(`Could not verify admin session: ${session.message}`);
+if (session.kind === 'invalid') return Astro.redirect('/?toast=admin-session');
 
 const slug = Astro.params.slug;
 const { data: project, error } = slug
@@ -34,7 +39,7 @@ const t = useTranslations('en');
 ---
 
 {project ? (
-	<ProjectDetail lang="en" project={project} previousProject={previousProject} nextProject={nextProject} />
+	<ProjectDetail lang="en" project={project} previousProject={previousProject} nextProject={nextProject} adminAuthenticated={session.kind === 'authenticated'} />
 ) : (
 	<BaseLayout lang="en" title="Project not found" description={t('projectNotFound')}>
 		<section class="section-wrap project-detail"><h1>{t('projectNotFound')}</h1></section>

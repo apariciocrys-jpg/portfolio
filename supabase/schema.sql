@@ -76,6 +76,7 @@ create table if not exists public.projects (
 	show_repo_url boolean not null default true,
 	show_pdf_url boolean not null default true,
 	is_visible boolean not null default true,
+	is_featured boolean not null default false,
 	display_order integer not null default 0,
 	created_at timestamptz not null default now(),
 	updated_at timestamptz not null default now()
@@ -93,6 +94,7 @@ create table if not exists public.certifications (
 	image_url text,
 	pdf_url text,
 	is_visible boolean not null default true,
+	is_featured boolean not null default false,
 	display_order integer not null default 0,
 	created_at timestamptz not null default now(),
 	updated_at timestamptz not null default now()
@@ -105,6 +107,7 @@ alter table public.profile
 alter table public.projects
 	add column if not exists image_urls text[] not null default '{}',
 	add column if not exists is_visible boolean not null default true,
+	add column if not exists is_featured boolean not null default false,
 	add column if not exists show_live_url boolean not null default true,
 	add column if not exists show_repo_url boolean not null default true,
 	add column if not exists show_pdf_url boolean not null default true;
@@ -116,7 +119,8 @@ set image_urls = array[cover_image_url]
 where cardinality(image_urls) = 0 and coalesce(cover_image_url, '') <> '';
 
 alter table public.certifications
-	add column if not exists is_visible boolean not null default true;
+	add column if not exists is_visible boolean not null default true,
+	add column if not exists is_featured boolean not null default false;
 
 do $$
 begin
@@ -150,6 +154,27 @@ begin
 end;
 $$;
 
+create or replace function public.enforce_featured_limit()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+declare
+	featured_count integer;
+begin
+	if new.is_featured is true and (tg_op = 'INSERT' or old.is_featured is distinct from true) then
+		perform pg_advisory_xact_lock(hashtext(tg_table_schema || '.' || tg_table_name || '.is_featured'));
+		execute format('select count(*) from %I.%I where is_featured = true and id is distinct from $1', tg_table_schema, tg_table_name)
+			into featured_count
+			using new.id;
+		if featured_count >= 5 then
+			raise exception 'You can select up to 5 featured items in %.', tg_table_name;
+		end if;
+	end if;
+	return new;
+end;
+$$;
+
 drop trigger if exists profile_set_updated_at on public.profile;
 create trigger profile_set_updated_at
 	before update on public.profile
@@ -160,10 +185,20 @@ create trigger projects_set_updated_at
 	before update on public.projects
 	for each row execute function public.set_updated_at();
 
+drop trigger if exists projects_enforce_featured_limit on public.projects;
+create trigger projects_enforce_featured_limit
+	before insert or update of is_featured on public.projects
+	for each row execute function public.enforce_featured_limit();
+
 drop trigger if exists certifications_set_updated_at on public.certifications;
 create trigger certifications_set_updated_at
 	before update on public.certifications
 	for each row execute function public.set_updated_at();
+
+drop trigger if exists certifications_enforce_featured_limit on public.certifications;
+create trigger certifications_enforce_featured_limit
+	before insert or update of is_featured on public.certifications
+	for each row execute function public.enforce_featured_limit();
 
 alter table public.profile enable row level security;
 alter table public.projects enable row level security;
@@ -175,7 +210,9 @@ grant select on public.profile, public.projects, public.certifications to anon, 
 grant insert, update, delete on public.profile, public.projects, public.certifications to authenticated;
 
 create index if not exists projects_display_order_idx on public.projects (display_order, created_at);
+create index if not exists projects_featured_idx on public.projects (is_featured, is_visible, display_order, created_at);
 create index if not exists certifications_display_order_idx on public.certifications (display_order, issue_date desc);
+create index if not exists certifications_featured_idx on public.certifications (is_featured, is_visible, display_order, issue_date desc);
 
 drop policy if exists "Public can read profile" on public.profile;
 create policy "Public can read profile"

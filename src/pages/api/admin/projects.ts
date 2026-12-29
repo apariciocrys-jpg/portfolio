@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { nullableUrl, readJsonObject, requireAdminSession, requiredInteger, requiredText, storageUrl, storageUrlArray } from '../../../lib/supabase/admin';
+import { ensureFeaturedLimit, nullableUrl, readJsonObject, requireAdminSession, requiredInteger, requiredText, storageUrl, storageUrlArray } from '../../../lib/supabase/admin';
 import type { ProjectRow } from '../../../lib/supabase/database.types';
 
 export const prerender = false;
@@ -11,6 +11,11 @@ export const POST: APIRoute = async ({ locals, request }) => {
 	const body = await readJsonObject(request);
 	const payload = body && toProjectPayload(body);
 	if (!payload) return Response.json({ error: 'Project fields are invalid or incomplete.' }, { status: 400 });
+
+	if (payload.is_featured) {
+		const limitError = await ensureFeaturedLimit(locals.supabase, 'projects');
+		if (limitError) return limitError;
+	}
 
 	const { data, error } = await locals.supabase.from('projects').insert(payload).select('*').single();
 	if (error) return Response.json({ error: `Could not create project: ${error.message}` }, { status: 400 });
@@ -31,6 +36,18 @@ export const PATCH: APIRoute = async ({ locals, request }) => {
 		if (error) return Response.json({ error: `Could not update project visibility: ${error.message}` }, { status: 400 });
 		return data ? Response.json({ data }) : Response.json({ error: 'Project not found.' }, { status: 404 });
 	}
+	if (body?.action === 'set_featured') {
+		if (!id || typeof body.is_featured !== 'boolean') {
+			return Response.json({ error: 'Project ID and featured state are required.' }, { status: 400 });
+		}
+		if (body.is_featured) {
+			const limitError = await ensureFeaturedLimit(locals.supabase, 'projects', id);
+			if (limitError) return limitError;
+		}
+		const { data, error } = await locals.supabase.from('projects').update({ is_featured: body.is_featured }).eq('id', id).select('id, is_featured').maybeSingle();
+		if (error) return Response.json({ error: `Could not update featured project: ${error.message}` }, { status: 400 });
+		return data ? Response.json({ data }) : Response.json({ error: 'Project not found.' }, { status: 404 });
+	}
 	if (body?.action === 'reorder') {
 		if (!Array.isArray(body.orders)) return Response.json({ error: 'Project display order is invalid.' }, { status: 400 });
 		for (const order of body.orders) {
@@ -48,6 +65,11 @@ export const PATCH: APIRoute = async ({ locals, request }) => {
 	}
 	const payload = body && toProjectPayload(body);
 	if (!id || !payload) return Response.json({ error: 'Project ID or fields are invalid.' }, { status: 400 });
+
+	if (payload.is_featured) {
+		const limitError = await ensureFeaturedLimit(locals.supabase, 'projects', id);
+		if (limitError) return limitError;
+	}
 
 	const { data, error } = await locals.supabase.from('projects').update(payload).eq('id', id).select('*').maybeSingle();
 	if (error) return Response.json({ error: `Could not update project: ${error.message}` }, { status: 400 });
@@ -88,6 +110,7 @@ function toProjectPayload(body: Record<string, unknown>): Omit<ProjectRow, 'id' 
 	const showLiveUrl = typeof body.show_live_url === 'boolean' ? body.show_live_url : true;
 	const showRepoUrl = typeof body.show_repo_url === 'boolean' ? body.show_repo_url : true;
 	const showPdfUrl = typeof body.show_pdf_url === 'boolean' ? body.show_pdf_url : true;
+	const isFeatured = body.is_featured === undefined ? false : body.is_featured;
 
 	if (
 		!slug ||
@@ -109,7 +132,8 @@ function toProjectPayload(body: Record<string, unknown>): Omit<ProjectRow, 'id' 
 		displayOrder === undefined ||
 		!Array.isArray(tags) ||
 		!tags.every((tag) => typeof tag === 'string') ||
-		typeof body.is_visible !== 'boolean'
+		typeof body.is_visible !== 'boolean' ||
+		typeof isFeatured !== 'boolean'
 	) {
 		return null;
 	}
@@ -133,6 +157,7 @@ function toProjectPayload(body: Record<string, unknown>): Omit<ProjectRow, 'id' 
 		show_repo_url: showRepoUrl,
 		show_pdf_url: showPdfUrl,
 		is_visible: body.is_visible,
+		is_featured: isFeatured,
 		display_order: displayOrder,
 	};
 }

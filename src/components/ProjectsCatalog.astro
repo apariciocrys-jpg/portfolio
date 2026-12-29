@@ -1,0 +1,58 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import BaseLayout from './BaseLayout.astro';
+import ProjectCard from './ProjectCard.astro';
+import { useTranslations, type Locale } from '../i18n/ui';
+import { ArrowLeft } from '@lucide/astro';
+
+interface Props {
+	lang: Locale;
+	adminAuthenticated: boolean;
+}
+
+const { lang, adminAuthenticated } = Astro.props;
+const t = useTranslations(lang);
+const homeHref = getRelativeLocaleUrl(lang);
+const { data: projects, error } = await Astro.locals.supabase
+	.from('projects')
+	.select('*')
+	.eq('is_visible', true)
+	.order('display_order', { ascending: true })
+	.order('created_at', { ascending: true });
+
+if (error) throw new Error(`Could not load projects: ${error.message}`);
+---
+
+<BaseLayout
+	lang={lang}
+	title={`${t('allProjectsHeading')} — Crysthel Aparicio`}
+	description={t('projectsCatalogDescription')}
+	adminAuthenticated={adminAuthenticated}
+>
+	<section class="catalog-section section-wrap" aria-labelledby="all-projects-title">
+		<a class="button button-secondary catalog-back-link" href={`${homeHref}#projects`}>
+			<ArrowLeft class="inline-icon" size={16} aria-hidden="true" /> {t('backToHome')}
+		</a>
+		<div class="section-heading catalog-heading">
+			<div class="section-heading-left">
+				<span class="section-heading-number">01</span>
+				<div class="section-heading-titles">
+					<p class="eyebrow section-heading-kicker">
+						{lang === 'es' ? 'Una selección de trabajo, exploración y curiosidad.' : 'A selection of work, exploration, and curiosity.'}
+					</p>
+					<h1 id="all-projects-title">{t('allProjectsHeading')}<span class="hero-period">.</span></h1>
+				</div>
+			</div>
+			<p class="section-aside catalog-count">
+				<span class="heading-count">({String(projects.length).padStart(2, '0')})</span>
+			</p>
+		</div>
+		{projects.length > 0 ? (
+			<div class="catalog-grid catalog-grid-projects">
+				{projects.map((project) => <ProjectCard project={project} lang={lang} />)}
+			</div>
+		) : (
+			<p class="empty-state">{t('projectsEmpty')}</p>
+		)}
+	</section>
+</BaseLayout>

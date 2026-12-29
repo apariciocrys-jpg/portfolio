@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { nullableUrl, optionalText, readJsonObject, requireAdminSession, requiredInteger, requiredText, storageUrl } from '../../../lib/supabase/admin';
+import { ensureFeaturedLimit, nullableUrl, optionalText, readJsonObject, requireAdminSession, requiredInteger, requiredText, storageUrl } from '../../../lib/supabase/admin';
 import type { CertificationRow } from '../../../lib/supabase/database.types';
 
 export const prerender = false;
@@ -11,6 +11,11 @@ export const POST: APIRoute = async ({ locals, request }) => {
 	const body = await readJsonObject(request);
 	const payload = body && toCertificationPayload(body);
 	if (!payload) return Response.json({ error: 'Certification fields are invalid or incomplete.' }, { status: 400 });
+
+	if (payload.is_featured) {
+		const limitError = await ensureFeaturedLimit(locals.supabase, 'certifications');
+		if (limitError) return limitError;
+	}
 
 	const { data, error } = await locals.supabase.from('certifications').insert(payload).select('*').single();
 	if (error) return Response.json({ error: `Could not create certification: ${error.message}` }, { status: 400 });
@@ -31,6 +36,18 @@ export const PATCH: APIRoute = async ({ locals, request }) => {
 		if (error) return Response.json({ error: `Could not update certification visibility: ${error.message}` }, { status: 400 });
 		return data ? Response.json({ data }) : Response.json({ error: 'Certification not found.' }, { status: 404 });
 	}
+	if (body?.action === 'set_featured') {
+		if (!id || typeof body.is_featured !== 'boolean') {
+			return Response.json({ error: 'Certification ID and featured state are required.' }, { status: 400 });
+		}
+		if (body.is_featured) {
+			const limitError = await ensureFeaturedLimit(locals.supabase, 'certifications', id);
+			if (limitError) return limitError;
+		}
+		const { data, error } = await locals.supabase.from('certifications').update({ is_featured: body.is_featured }).eq('id', id).select('id, is_featured').maybeSingle();
+		if (error) return Response.json({ error: `Could not update featured certification: ${error.message}` }, { status: 400 });
+		return data ? Response.json({ data }) : Response.json({ error: 'Certification not found.' }, { status: 404 });
+	}
 	if (body?.action === 'reorder') {
 		if (!Array.isArray(body.orders)) return Response.json({ error: 'Certification display order is invalid.' }, { status: 400 });
 		for (const order of body.orders) {
@@ -48,6 +65,11 @@ export const PATCH: APIRoute = async ({ locals, request }) => {
 	}
 	const payload = body && toCertificationPayload(body);
 	if (!id || !payload) return Response.json({ error: 'Certification ID or fields are invalid.' }, { status: 400 });
+
+	if (payload.is_featured) {
+		const limitError = await ensureFeaturedLimit(locals.supabase, 'certifications', id);
+		if (limitError) return limitError;
+	}
 
 	const { data, error } = await locals.supabase.from('certifications').update(payload).eq('id', id).select('*').maybeSingle();
 	if (error) return Response.json({ error: `Could not update certification: ${error.message}` }, { status: 400 });
@@ -80,6 +102,7 @@ function toCertificationPayload(body: Record<string, unknown>): Omit<Certificati
 	const imageUrl = storageUrl(body.image_url, 'portfolio-images');
 	const pdfUrl = storageUrl(body.pdf_url, 'portfolio-pdfs');
 	const displayOrder = requiredInteger(body.display_order);
+	const isFeatured = body.is_featured === undefined ? false : body.is_featured;
 
 	if (
 		!titleEn ||
@@ -94,7 +117,8 @@ function toCertificationPayload(body: Record<string, unknown>): Omit<Certificati
 		imageUrl === undefined ||
 		pdfUrl === undefined ||
 		displayOrder === undefined ||
-		typeof body.is_visible !== 'boolean'
+		typeof body.is_visible !== 'boolean' ||
+		typeof isFeatured !== 'boolean'
 	) {
 		return null;
 	}
@@ -110,6 +134,7 @@ function toCertificationPayload(body: Record<string, unknown>): Omit<Certificati
 		image_url: imageUrl,
 		pdf_url: pdfUrl,
 		is_visible: body.is_visible,
+		is_featured: isFeatured,
 		display_order: displayOrder,
 	};
 }

@@ -1,6 +1,7 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { isAuthSessionMissingError } from '@supabase/supabase-js';
 import type { Database } from './database.types';
+import { isInvalidAuthSessionError } from './session';
 
 type AdminSessionResult =
 	| { authenticated: true; user: User }
@@ -12,6 +13,19 @@ export async function requireAdminSession(
 	const { data, error } = await supabase.auth.getUser();
 
 	if (error && !isAuthSessionMissingError(error)) {
+		if (isInvalidAuthSessionError(error)) {
+			const { error: signOutError } = await supabase.auth.signOut({ scope: 'local' });
+			if (signOutError) {
+				return {
+					authenticated: false,
+					response: Response.json({ error: 'Could not clear the invalid session.' }, { status: 500 }),
+				};
+			}
+			return {
+				authenticated: false,
+				response: Response.json({ error: 'Authentication required.' }, { status: 401 }),
+			};
+		}
 		return {
 			authenticated: false,
 			response: Response.json({ error: 'Could not verify the current session.' }, { status: 500 }),
@@ -87,6 +101,35 @@ export function optionalText(value: unknown): string | null | undefined {
 	if (value === null) return null;
 	if (typeof value !== 'string') return undefined;
 	return value.trim() || null;
+}
+
+export const MAX_FEATURED_ITEMS = 5;
+
+export async function ensureFeaturedLimit(
+	supabase: SupabaseClient<Database>,
+	table: 'projects' | 'certifications',
+	excludeId?: string,
+): Promise<Response | null> {
+	let query = supabase
+		.from(table)
+		.select('id', { count: 'exact', head: true })
+		.eq('is_featured', true);
+	if (excludeId) query = query.neq('id', excludeId);
+
+	const { count, error } = await query;
+	if (error) {
+		return Response.json(
+			{ error: `Could not verify featured ${table} limit: ${error.message}` },
+			{ status: 400 },
+		);
+	}
+	if ((count ?? 0) >= MAX_FEATURED_ITEMS) {
+		return Response.json(
+			{ error: `You can select up to ${MAX_FEATURED_ITEMS} featured ${table} for the home page.` },
+			{ status: 400 },
+		);
+	}
+	return null;
 }
 
 export function requiredInteger(value: unknown): number | undefined {

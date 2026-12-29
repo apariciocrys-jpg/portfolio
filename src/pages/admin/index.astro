@@ -1,23 +1,23 @@
 ---
 export const prerender = false;
 
-import { isAuthSessionMissingError } from '@supabase/supabase-js';
 import '../../styles/global.css';
 import '../../styles/admin.css';
+import LavaLamp from '../../components/LavaLamp.astro';
 import ProfileEditor from '../../components/admin/ProfileEditor.astro';
 import ProjectEditor from '../../components/admin/ProjectEditor.astro';
 import CertificationEditor from '../../components/admin/CertificationEditor.astro';
 import type { CertificationRow, ProfileRow, ProjectRow } from '../../lib/supabase/database.types';
 import { useTranslations } from '../../i18n/ui';
-import { CircleAlert, CircleCheck, CircleX, Languages, Moon, Sun, X } from '@lucide/astro';
+import { ArrowUp, CircleAlert, CircleCheck, CircleX, Languages, Moon, Sun, X } from '@lucide/astro';
+import { readAdminSession } from '../../lib/supabase/session';
 
 const supabase = Astro.locals.supabase;
-const { data: authData, error: authError } = await supabase.auth.getUser();
-if (authError && !isAuthSessionMissingError(authError)) {
-	throw new Error(`Could not verify admin session: ${authError.message}`);
-}
+const session = await readAdminSession(supabase);
+if (session.kind === 'error') throw new Error(`Could not verify admin session: ${session.message}`);
+if (session.kind === 'invalid') return Astro.redirect('/?toast=admin-session');
 
-const user = authError ? null : authData.user;
+const user = session.kind === 'authenticated' ? session.user : null;
 let profile: ProfileRow | null = null;
 let projects: ProjectRow[] = [];
 let certifications: CertificationRow[] = [];
@@ -38,6 +38,9 @@ if (user) {
 	certifications = certificationsResult.data;
 }
 
+const featuredProjectsCount = projects.filter((project) => project.is_featured).length;
+const featuredCertificationsCount = certifications.filter((certification) => certification.is_featured).length;
+
 const t = useTranslations('en');
 ---
 
@@ -47,10 +50,15 @@ const t = useTranslations('en');
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width" />
 		<meta name="robots" content="noindex, nofollow" />
-		<meta name="theme-color" content="#fdfcdc" />
+		<meta name="theme-color" content="#f6f2f0" />
 		<script is:inline>
 			const savedAdminTheme = localStorage.getItem('portfolio-theme');
-			document.documentElement.dataset.theme = savedAdminTheme === 'dark' ? 'dark' : 'light';
+			const initialAdminTheme = savedAdminTheme === 'dark' ? 'dark' : 'light';
+			document.documentElement.dataset.theme = initialAdminTheme;
+			document.querySelector('meta[name="theme-color"]')?.setAttribute(
+				'content',
+				initialAdminTheme === 'dark' ? '#191013' : '#f6f2f0',
+			);
 		</script>
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -61,38 +69,85 @@ const t = useTranslations('en');
 		<title data-i18n-title={user ? 'portfolioManager' : 'signIn'}>{user ? 'Portfolio manager' : 'Sign in'}</title>
 	</head>
 	<body>
-		<main
-			class:list={['admin-shell', { 'admin-shell-authenticated': Boolean(user) }]}
-			data-supabase-url={import.meta.env.SUPABASE_URL}
-			data-supabase-publishable-key={import.meta.env.SUPABASE_PUBLISHABLE_KEY}
-		>
-			{user ? (
-				<>
-					<header class="admin-header">
-						<div class="admin-header-brand">
-							<a class="footer-mark" href="/admin"><img src="/favicon.svg" width="48px" height="48px" class="monogram" alt="CA Monogram"></a>
-							<div class="admin-brand-labels">
-								<a class="admin-brand" href="/admin"><span data-i18n="portfolioManager">Portfolio manager</span><span>.</span></a>
-								<span class="admin-email">{user.email}</span>
-							</div>
-						</div>
-						<div class="admin-session">
-							<button class="language-link" type="button" data-admin-language-toggle aria-label="Language: Español" data-i18n-attr="aria-label:languageSwitchLabel">
-								<Languages class="inline-icon" size={16} aria-hidden="true" />
-								<span data-i18n="switchLanguage">Español</span>
-							</button>
-							<input class="theme-checkbox" type="checkbox" id="theme-toggle" />
-							<label class="theme-switch" for="theme-toggle">
-								<Moon class="theme-icon theme-icon-moon" size={16} aria-hidden="true" />
-								<Sun class="theme-icon theme-icon-sun" size={16} aria-hidden="true" />
-								<span class="theme-label-light" data-i18n="themeDark">{t('themeDark')}</span>
-								<span class="theme-label-dark" data-i18n="themeLight">{t('themeLight')}</span>
-							</label>
-							<a class="admin-button admin-button-muted" href="/" data-i18n="seePortfolio">See portfolio</a>
-							<button class="admin-button admin-button-muted" type="button" data-sign-out data-i18n="signOut">Sign out</button>
-						</div>
-					</header>
-					<div class="admin-intro">
+		<div class="site-shell admin-site-shell">
+			<LavaLamp />
+			<header class="site-header admin-site-header">
+				<a class="wordmark" href={user ? '/admin' : '/'}>
+					<span class="wordmark-mark"><img src="/favicon.svg" width="40" height="40" class="monogram" alt="CA Monogram" /></span>
+					<span class="admin-wordmark-stack">
+						<span class="wordmark-name"><span data-i18n="portfolioManager">Portfolio manager</span><span class="wordmark-dot">.</span></span>
+						{user && <span class="admin-email">{user.email}</span>}
+					</span>
+				</a>
+				<nav class="site-nav admin-site-nav" aria-label="Portfolio sections" data-i18n-attr="aria-label:portfolioSections">
+					{user ? (
+						<>
+							<a href="/" data-i18n="seePortfolio">See portfolio</a>
+							<button class="admin-nav-button" type="button" data-sign-out data-i18n="signOut">Sign out</button>
+						</>
+					) : (
+						<a href="/" data-i18n="seePortfolio">See portfolio</a>
+					)}
+				</nav>
+				<div class="site-header-controls">
+					<button class="language-link" type="button" data-admin-language-toggle aria-label="Language: Español" data-i18n-attr="aria-label:languageSwitchLabel">
+						<Languages class="inline-icon" size={16} aria-hidden="true" />
+						<span class="language-link-label-full" data-i18n="switchLanguage">Español</span>
+						<span class="language-link-label-short" data-admin-lang-short aria-hidden="true">ES</span>
+					</button>
+					<input class="theme-checkbox" type="checkbox" id="theme-toggle" />
+					<label class="theme-switch" for="theme-toggle">
+						<Moon class="theme-icon theme-icon-moon" size={16} aria-hidden="true" />
+						<Sun class="theme-icon theme-icon-sun" size={16} aria-hidden="true" />
+						<span class="theme-label-light" data-i18n="themeDark">{t('themeDark')}</span>
+						<span class="theme-label-dark" data-i18n="themeLight">{t('themeLight')}</span>
+					</label>
+					<button
+						class="mobile-nav-toggle"
+						type="button"
+						data-mobile-nav-toggle
+						data-i18n-attr="aria-label:openNavigation"
+						aria-label="Open navigation"
+						aria-controls="mobile-nav"
+						aria-expanded="false"
+					>
+						<svg viewBox="0 0 24 24" aria-hidden="true">
+							<path d="M4 7h16M4 12h16M4 17h16" />
+						</svg>
+					</button>
+				</div>
+				<button
+					class="mobile-nav-backdrop"
+					type="button"
+					data-mobile-nav-close
+					data-i18n-attr="aria-label:closeNavigation"
+					aria-label="Close navigation"
+					hidden
+				></button>
+				<nav class="mobile-nav" id="mobile-nav" aria-label="Portfolio sections" data-i18n-attr="aria-label:portfolioSections" hidden>
+					{user ? (
+						<>
+							<button class="admin-mobile-nav-item" type="button" data-admin-mobile-tab="contact-panel" data-i18n="contactInformation">Contact Information</button>
+							<button class="admin-mobile-nav-item" type="button" data-admin-mobile-tab="about-panel" data-i18n="aboutMe">About Me</button>
+							<button class="admin-mobile-nav-item" type="button" data-admin-mobile-tab="projects-panel"><span data-i18n="projects">Projects</span> <span class="admin-count">{projects.length}</span></button>
+							<button class="admin-mobile-nav-item" type="button" data-admin-mobile-tab="certifications-panel"><span data-i18n="certifications">Certifications</span> <span class="admin-count">{certifications.length}</span></button>
+							<a class="admin-panel-link" href="/" data-i18n="seePortfolio">See portfolio</a>
+							<button class="admin-mobile-nav-item admin-mobile-nav-signout" type="button" data-sign-out data-i18n="signOut">Sign out</button>
+						</>
+					) : (
+						<a href="/" data-i18n="seePortfolio">See portfolio</a>
+					)}
+				</nav>
+			</header>
+			<main
+				id="main-content"
+				class:list={['admin-shell', { 'admin-shell-authenticated': Boolean(user) }]}
+				data-supabase-url={import.meta.env.SUPABASE_URL}
+				data-supabase-publishable-key={import.meta.env.SUPABASE_PUBLISHABLE_KEY}
+			>
+				{user ? (
+					<>
+						<div class="admin-intro">
 						<p class="admin-kicker" data-i18n="privateWorkspace">Private workspace</p>
 						<h1 data-i18n="managePortfolio">Manage your portfolio</h1>
 						<p data-i18n="changesPublished">Changes are published immediately to the English and Spanish portfolio.</p>
@@ -108,13 +163,28 @@ const t = useTranslations('en');
 					<ProfileEditor profile={profile} />
 
 					<section class="admin-section" id="projects-panel" role="tabpanel" aria-labelledby="projects-tab" tabindex="0" hidden>
-						<h2 class="admin-panel-title" data-i18n="projects">Projects</h2>
+						<div class="admin-panel-header">
+							<h2 class="admin-panel-title" data-i18n="projects">Projects</h2>
+							<span class:list={['admin-featured-counter', { 'is-full': featuredProjectsCount >= 5 }]} data-featured-count="projects" data-count={featuredProjectsCount}>
+								Featured on home: {featuredProjectsCount} / 5
+							</span>
+						</div>
 						<div class="admin-record-list">
 							{projects.map((project) => (
 								<details class="admin-record" data-record-resource="projects" data-record-id={project.id}>
 									<summary>
 										<span class="admin-record-title">{project.title_en}</span>
 										<span class="admin-record-actions">
+											<button
+												class:list={['admin-icon-button', 'admin-featured-button', { 'is-featured': project.is_featured }]}
+												type="button"
+												data-toggle-featured={String(project.is_featured)}
+												aria-pressed={project.is_featured ? 'true' : 'false'}
+												aria-label={project.is_featured ? 'Remove project from home page carousel' : 'Feature project on home page'}
+												data-i18n-attr={project.is_featured ? 'aria-label:unfeatureProject' : 'aria-label:featureProject'}
+											>
+												<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.84 5.76 6.36.92-4.6 4.48 1.09 6.33L12 17.3l-5.69 2.99 1.09-6.33-4.6-4.48 6.36-.92L12 2.8Z"/></svg>
+											</button>
 											<button class="admin-icon-button" type="button" data-toggle-visible={String(project.is_visible)} aria-label={project.is_visible ? 'Hide project' : 'Show project'} data-i18n-attr={project.is_visible ? 'aria-label:hideProject' : 'aria-label:showProject'}>
 												<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/>{project.is_visible ? null : <path data-eye-slash d="M3 3l18 18"/>}</svg>
 											</button>
@@ -137,13 +207,28 @@ const t = useTranslations('en');
 					</section>
 
 					<section class="admin-section" id="certifications-panel" role="tabpanel" aria-labelledby="certifications-tab" tabindex="0" hidden>
-						<h2 class="admin-panel-title" data-i18n="certifications">Certifications</h2>
+						<div class="admin-panel-header">
+							<h2 class="admin-panel-title" data-i18n="certifications">Certifications</h2>
+							<span class:list={['admin-featured-counter', { 'is-full': featuredCertificationsCount >= 5 }]} data-featured-count="certifications" data-count={featuredCertificationsCount}>
+								Featured on home: {featuredCertificationsCount} / 5
+							</span>
+						</div>
 						<div class="admin-record-list">
 							{certifications.map((certification) => (
 								<details class="admin-record" data-record-resource="certifications" data-record-id={certification.id}>
 									<summary>
 										<span class="admin-record-title">{certification.title_en} — {certification.issuer}</span>
 										<span class="admin-record-actions">
+											<button
+												class:list={['admin-icon-button', 'admin-featured-button', { 'is-featured': certification.is_featured }]}
+												type="button"
+												data-toggle-featured={String(certification.is_featured)}
+												aria-pressed={certification.is_featured ? 'true' : 'false'}
+												aria-label={certification.is_featured ? 'Remove certification from home page carousel' : 'Feature certification on home page'}
+												data-i18n-attr={certification.is_featured ? 'aria-label:unfeatureCertification' : 'aria-label:featureCertification'}
+											>
+												<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.84 5.76 6.36.92-4.6 4.48 1.09 6.33L12 17.3l-5.69 2.99 1.09-6.33-4.6-4.48 6.36-.92L12 2.8Z"/></svg>
+											</button>
 											<button class="admin-icon-button" type="button" data-toggle-visible={String(certification.is_visible)} aria-label={certification.is_visible ? 'Hide certification' : 'Show certification'} data-i18n-attr={certification.is_visible ? 'aria-label:hideCertification' : 'aria-label:showCertification'}>
 												<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/>{certification.is_visible ? null : <path data-eye-slash d="M3 3l18 18"/>}</svg>
 											</button>
@@ -168,20 +253,7 @@ const t = useTranslations('en');
 			) : (
 				<section class="admin-login-card" aria-labelledby="login-title">
 					<div class="admin-login-top">
-						<a class="admin-brand" href="/"><img src="/favicon.svg" width="" height="" class="monogram monogram--inclined" alt="CA Monogram"></a>
-					</div>
-					<div class="admin-login-top-buttons">
-						<button class="language-link" type="button" data-admin-language-toggle aria-label="Language: Español" data-i18n-attr="aria-label:languageSwitchLabel">
-							<Languages class="inline-icon" size={16} aria-hidden="true" />
-							<span data-i18n="switchLanguage">Español</span>
-						</button>
-						<input class="theme-checkbox" type="checkbox" id="theme-toggle" />
-						<label class="theme-switch" for="theme-toggle">
-							<Moon class="theme-icon theme-icon-moon" size={16} aria-hidden="true" />
-							<Sun class="theme-icon theme-icon-sun" size={16} aria-hidden="true" />
-							<span class="theme-label-light" data-i18n="themeDark">{t('themeDark')}</span>
-							<span class="theme-label-dark" data-i18n="themeLight">{t('themeLight')}</span>
-						</label>
+						<a class="admin-brand" href="/"><img src="/favicon.svg" width="48" height="48" class="monogram monogram--inclined" alt="CA Monogram" /></a>
 					</div>
 					<p class="admin-kicker" data-i18n="privateWorkspace">Private workspace</p>
 					<h1 id="login-title" data-i18n="signIn">Sign in</h1>
@@ -194,7 +266,13 @@ const t = useTranslations('en');
 					</form>
 				</section>
 			)}
-		</main>
+			</main>
+			<footer class="site-footer">
+				<a class="footer-mark" href={user ? '/admin' : '/'}><img src="/favicon.svg" width="40" height="40" class="monogram" alt="CA Monogram" /></a>
+				<p data-i18n="footerNote">Designed and built with care.</p>
+				<a class="back-to-top" href="#main-content"><span data-i18n="backToTop">Back to top</span> <ArrowUp class="inline-icon" size={14} aria-hidden="true" /></a>
+			</footer>
+		</div>
 
 		<div class="admin-toast-icon-templates" hidden>
 			<template data-toast-icon="success"><CircleCheck size={16} aria-hidden="true" /></template>
@@ -325,6 +403,10 @@ const t = useTranslations('en');
 				}
 			}
 
+			const mobileNav = document.querySelector<HTMLElement>('#mobile-nav');
+			const mobileNavToggle = document.querySelector<HTMLButtonElement>('[data-mobile-nav-toggle]');
+			const mobileNavClose = document.querySelector<HTMLButtonElement>('[data-mobile-nav-close]');
+
 			function applyAdminLanguage() {
 				document.documentElement.lang = adminLocale;
 				document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((element) => {
@@ -341,6 +423,32 @@ const t = useTranslations('en');
 					const key = element.dataset.i18nTitle;
 					if (key) element.textContent = translateAdmin(key);
 				});
+				document.querySelectorAll<HTMLElement>('[data-admin-lang-short]').forEach((element) => {
+					element.textContent = adminLocale === 'en' ? 'ES' : 'EN';
+				});
+				if (mobileNavToggle) {
+					const isOpen = mobileNavToggle.getAttribute('aria-expanded') === 'true';
+					mobileNavToggle.setAttribute('aria-label', translateAdmin(isOpen ? 'closeNavigation' : 'openNavigation'));
+				}
+				updateFeaturedCounter('projects');
+				updateFeaturedCounter('certifications');
+			}
+
+			const MAX_FEATURED = 5;
+
+			function countFeatured(resource: string): number {
+				return document.querySelectorAll<HTMLButtonElement>(
+					`[data-record-resource="${resource}"] [data-toggle-featured="true"]`,
+				).length;
+			}
+
+			function updateFeaturedCounter(resource: string) {
+				const counter = document.querySelector<HTMLElement>(`[data-featured-count="${resource}"]`);
+				if (!counter) return;
+				const count = countFeatured(resource);
+				counter.dataset.count = String(count);
+				counter.textContent = translateAdmin('featuredOnHomeCount', { count: String(count) });
+				counter.classList.toggle('is-full', count >= MAX_FEATURED);
 			}
 
 			applyAdminLanguage();
@@ -363,11 +471,44 @@ const t = useTranslations('en');
 					localStorage.setItem('portfolio-theme', theme);
 					document.querySelector('meta[name="theme-color"]')?.setAttribute(
 						'content',
-						theme === 'dark' ? '#10252b' : '#fdfcdc',
+						theme === 'dark' ? '#191013' : '#f6f2f0',
 					);
 				});
 			}
+
+			const setMobileNavOpen = (open: boolean, restoreFocus = false) => {
+				if (!mobileNav || !mobileNavToggle || !mobileNavClose) return;
+				mobileNav.hidden = !open;
+				mobileNavClose.hidden = !open;
+				document.body.classList.toggle('mobile-navigation-open', open);
+				mobileNavToggle.setAttribute('aria-expanded', String(open));
+				mobileNavToggle.setAttribute('aria-label', translateAdmin(open ? 'closeNavigation' : 'openNavigation'));
+				if (open) {
+					mobileNav.querySelector<HTMLElement>('button, a')?.focus();
+				} else if (restoreFocus) {
+					mobileNavToggle.focus();
+				}
+			};
+			mobileNavToggle?.addEventListener('click', () => {
+				setMobileNavOpen(mobileNavToggle.getAttribute('aria-expanded') !== 'true', true);
+			});
+			mobileNavClose?.addEventListener('click', () => setMobileNavOpen(false, true));
+			mobileNav?.addEventListener('click', (event) => {
+				if (event.target instanceof Element && event.target.closest('a')) {
+					setMobileNavOpen(false);
+				}
+			});
+			document.addEventListener('keydown', (event) => {
+				if (event.key === 'Escape' && mobileNavToggle?.getAttribute('aria-expanded') === 'true') {
+					setMobileNavOpen(false, true);
+				}
+			});
+			window.matchMedia('(min-width: 761px)').addEventListener('change', (event) => {
+				if (event.matches) setMobileNavOpen(false);
+			});
+
 			const adminTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-admin-tab]'));
+			const adminMobileTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-admin-mobile-tab]'));
 			const profileForm = document.querySelector<HTMLFormElement>('[data-admin-profile-form]');
 			const activeAdminTabKey = 'portfolio-admin-active-tab';
 			const activateAdminTab = (tab: HTMLButtonElement) => {
@@ -381,8 +522,25 @@ const t = useTranslations('en');
 					const panel = panelId ? document.getElementById(panelId) : null;
 					if (panel) panel.hidden = !selected;
 				});
+				adminMobileTabs.forEach((mobileBtn) => {
+					const isActive = mobileBtn.dataset.adminMobileTab === activePanelId;
+					mobileBtn.classList.toggle('is-active', isActive);
+					mobileBtn.setAttribute('aria-current', isActive ? 'true' : 'false');
+				});
 				if (activePanelId) sessionStorage.setItem(activeAdminTabKey, activePanelId);
 			};
+
+			adminMobileTabs.forEach((mobileBtn) => {
+				mobileBtn.addEventListener('click', () => {
+					const panelId = mobileBtn.dataset.adminMobileTab;
+					const targetTab = adminTabs.find((tab) => tab.dataset.adminTab === panelId);
+					if (targetTab) {
+						activateAdminTab(targetTab);
+						setMobileNavOpen(false);
+						window.scrollTo({ top: 0, behavior: 'smooth' });
+					}
+				});
+			});
 
 			const savedAdminTabPanel = sessionStorage.getItem(activeAdminTabKey);
 			const savedAdminTab = savedAdminTabPanel
@@ -432,14 +590,16 @@ const t = useTranslations('en');
 				}
 			});
 
-			document.querySelector<HTMLButtonElement>('[data-sign-out]')?.addEventListener('click', async () => {
-				try {
-					const { error } = await supabase.auth.signOut();
-					if (error) throw error;
-					window.location.assign('/admin');
-				} catch (error) {
-					showToast(error instanceof Error ? error.message : translateAdmin('signOutFailed'), 'error');
-				}
+			document.querySelectorAll<HTMLButtonElement>('[data-sign-out]').forEach((button) => {
+				button.addEventListener('click', async () => {
+					try {
+						const { error } = await supabase.auth.signOut();
+						if (error) throw error;
+						window.location.assign('/admin');
+					} catch (error) {
+						showToast(error instanceof Error ? error.message : translateAdmin('signOutFailed'), 'error');
+					}
+				});
 			});
 
 			const pendingProjectImages = new WeakMap<HTMLFormElement, File[]>();
@@ -489,6 +649,58 @@ const t = useTranslations('en');
 					const id = record.dataset.recordId;
 					if (!resource || !id) return;
 
+					const featuredButton = record.querySelector<HTMLButtonElement>('[data-toggle-featured]');
+					featuredButton?.addEventListener('click', async (event) => {
+						event.preventDefault();
+						event.stopPropagation();
+						const currentlyFeatured = featuredButton.dataset.toggleFeatured === 'true';
+						const nextFeatured = !currentlyFeatured;
+						const isProject = resource === 'projects';
+						if (nextFeatured && countFeatured(resource) >= MAX_FEATURED) {
+							showToast(translateAdmin('featuredLimitReached'), 'error');
+							return;
+						}
+						featuredButton.disabled = true;
+						try {
+							const response = await fetch(`/api/admin/${resource}`, {
+								method: 'PATCH',
+								headers: { 'content-type': 'application/json' },
+								credentials: 'same-origin',
+								body: JSON.stringify({ id, action: 'set_featured', is_featured: nextFeatured }),
+							});
+							const result: unknown = await response.json();
+							if (!response.ok) {
+								const errorMessage =
+									typeof result === 'object' && result !== null && 'error' in result && typeof result.error === 'string'
+										? result.error
+										: translateAdmin('couldNotUpdateFeatured');
+								throw new Error(errorMessage);
+							}
+							featuredButton.dataset.toggleFeatured = String(nextFeatured);
+							featuredButton.setAttribute('aria-pressed', String(nextFeatured));
+							featuredButton.classList.toggle('is-featured', nextFeatured);
+							const ariaKey = isProject
+								? nextFeatured ? 'unfeatureProject' : 'featureProject'
+								: nextFeatured ? 'unfeatureCertification' : 'featureCertification';
+							featuredButton.setAttribute('data-i18n-attr', `aria-label:${ariaKey}`);
+							featuredButton.setAttribute('aria-label', translateAdmin(ariaKey));
+							const formCheckbox = record.querySelector<HTMLInputElement>('form[data-record-form] input[name="is_featured"]');
+							if (formCheckbox) formCheckbox.checked = nextFeatured;
+							updateFeaturedCounter(resource);
+							const featuredToastKey = isProject
+								? nextFeatured ? 'projectFeatured' : 'projectUnfeatured'
+								: nextFeatured ? 'certificationFeatured' : 'certificationUnfeatured';
+							showToast(translateAdmin(featuredToastKey));
+						} catch (error) {
+							const message = record.querySelector<HTMLElement>('.admin-form-message');
+							const errorMessage = error instanceof Error ? error.message : translateAdmin('couldNotUpdateFeatured');
+							if (message) message.textContent = errorMessage;
+							showToast(errorMessage, 'error');
+						} finally {
+							featuredButton.disabled = false;
+						}
+					});
+
 					const visibilityButton = record.querySelector<HTMLButtonElement>('[data-toggle-visible]');
 					visibilityButton?.addEventListener('click', async (event) => {
 						event.preventDefault();
@@ -523,6 +735,12 @@ const t = useTranslations('en');
 								eyeSvg.append(slash);
 							}
 							const isProject = resource === 'projects';
+							visibilityButton.setAttribute(
+								'data-i18n-attr',
+								`aria-label:${nextVisible
+									? isProject ? 'hideProject' : 'hideCertification'
+									: isProject ? 'showProject' : 'showCertification'}`,
+							);
 							visibilityButton.setAttribute(
 								'aria-label',
 								nextVisible
@@ -1059,6 +1277,7 @@ const t = useTranslations('en');
 
 					showToast(translateAdmin(resource === 'projects' ? 'projectDeleted' : 'certificationDeleted'));
 					form.closest('details')?.remove();
+					updateFeaturedCounter(resource);
 				} catch (error) {
 					const errorMessage = error instanceof Error ? error.message : translateAdmin('couldNotDeleteRecord');
 					if (message) message.textContent = errorMessage;

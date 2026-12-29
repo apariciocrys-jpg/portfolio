@@ -1,5 +1,4 @@
 ---
-import { isAuthSessionMissingError } from '@supabase/supabase-js';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import BaseLayout from './BaseLayout.astro';
 import { useTranslations, type Locale } from '../i18n/ui';
@@ -11,16 +10,12 @@ interface Props {
 	project: ProjectRow;
 	previousProject: Pick<ProjectRow, 'slug' | 'title_en' | 'title_es'> | null;
 	nextProject: Pick<ProjectRow, 'slug' | 'title_en' | 'title_es'> | null;
+	adminAuthenticated: boolean;
 }
 
-const { lang, project, previousProject, nextProject } = Astro.props;
+const { lang, project, previousProject, nextProject, adminAuthenticated } = Astro.props;
 const t = useTranslations(lang);
-const { data: authData, error: authError } = await Astro.locals.supabase.auth.getUser();
-if (authError && !isAuthSessionMissingError(authError)) {
-	throw new Error(`Could not verify admin session: ${authError.message}`);
-}
-const adminAuthenticated = !authError && Boolean(authData.user);
-const projectsHref = `${getRelativeLocaleUrl(lang)}#projects`;
+const projectsHref = getRelativeLocaleUrl(lang, 'projects');
 const title = lang === 'es' ? project.title_es : project.title_en;
 const summary = lang === 'es' ? project.summary_es : project.summary_en;
 const description = lang === 'es' ? project.description_es : project.description_en;

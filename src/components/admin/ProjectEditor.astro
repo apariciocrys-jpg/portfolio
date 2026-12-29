@@ -26,6 +26,7 @@ const coverImage = project?.cover_image_url ?? '';
 		<label><span data-i18n="liveDemoUrl">Live demo URL</span><input name="live_url" type="url" value={project?.live_url ?? ''} /></label>
 		<label><span data-i18n="repositoryUrl">Repository URL</span><input name="repo_url" type="url" value={project?.repo_url ?? ''} /></label>
 		<label class="admin-checkbox"><input name="is_visible" type="checkbox" checked={project?.is_visible ?? true} /> <span data-i18n="showOnPublicSite">Show on public site</span></label>
+		<label class="admin-checkbox"><input name="is_featured" type="checkbox" checked={project?.is_featured ?? false} /> <span data-i18n="featureOnHome">Feature on home carousel (max 5)</span></label>
 		<div class="admin-switch-group admin-field-full">
 			<span class="admin-switch-heading" data-i18n="projectActionButtons">Project action buttons</span>
 			<div class="admin-switch-row">

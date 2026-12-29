@@ -2,26 +2,31 @@
 
 :root {
 	color-scheme: light;
-	--cerulean: #0081a7ff;
-	--tropical-teal: #00afb9ff;
-	--light-yellow: #fdfcdcff;
-	--soft-apricot: #fed9b7ff;
-	--vibrant-coral: #f07167ff;
-	--paper: var(--light-yellow);
-	--surface: #fffef2;
-	--ink: #17343c;
-	--muted: #58727a;
-	--line: rgb(0 129 167 / 20%);
-	--accent: var(--cerulean);
-	--accent-soft: var(--soft-apricot);
+
+	/* Swatch tokens sampled from the burgundy palette */
+	--sage-slate: #757973;
+	--stone-gray: #8f8c89;
+	--taupe-greige: #a4a096;
+	--dusty-mauve: #a18890;
+	--burgundy: #521a2a;
+	--espresso-wine: #3b171f;
+
+	/* Semantic light mode */
+	--paper: #f6f2f0;
+	--surface: #fcfaf9;
+	--ink: var(--espresso-wine);
+	--muted: var(--sage-slate);
+	--line: rgb(82 26 42 / 18%);
+	--accent: var(--burgundy);
+	--accent-soft: #e6d8dc;
 	--card: var(--paper);
-	--shadow-soft: 0 8px 24px rgb(18 64 74 / 8%);
-	--shadow-raised: 0 16px 36px rgb(18 64 74 / 15%);
+	--shadow-soft: 0 8px 24px rgb(59 23 31 / 8%);
+	--shadow-raised: 0 16px 36px rgb(59 23 31 / 15%);
 	--max-width: 1240px;
 	--site-header-height: 94px;
 	--site-footer-height: 90px;
-	--lava-top: #a7e0e1;
-	--lava-bottom: var(--soft-apricot);
+	--lava-top: #cfc5c7;
+	--lava-bottom: var(--dusty-mauve);
 	--lava-size: clamp(16px, 1.5vw, 24px);
 	font-family: "Plus Jakarta Sans", sans-serif;
 	font-synthesis: none;
@@ -30,19 +35,20 @@
 
 :root[data-theme="dark"] {
 	color-scheme: dark;
-	--paper: #10252b;
-	--surface: #18343a;
-	--ink: #fdfcdc;
-	--muted: #b6ccca;
-	--line: rgb(0 175 185 / 28%);
-	--accent: #00afb9;
-	--accent-soft: #314b48;
+	--paper: #191013;
+	--surface: #26171c;
+	--ink: #f4ecee;
+	--muted: #c6b5ba;
+	--line: rgb(161 136 144 / 26%);
+	--accent: #c98a9b;
+	--accent-soft: #43242d;
 	--card: var(--paper);
-	--shadow-soft: 0 8px 24px rgb(0 0 0 / 18%);
-	--shadow-raised: 0 18px 40px rgb(0 0 0 / 30%);
-	--lava-top: #0b5d69;
-	--lava-bottom: rgba(250, 162, 79, 0.685);
+	--shadow-soft: 0 8px 24px rgb(0 0 0 / 24%);
+	--shadow-raised: 0 18px 40px rgb(0 0 0 / 38%);
+	--lava-top: var(--burgundy);
+	--lava-bottom: rgb(161 136 144 / 58%);
 }
+
 
 * {
 	box-sizing: border-box;
@@ -82,6 +88,7 @@ input {
 .site-shell {
 	position: relative;
 	isolation: isolate;
+	overflow-x: clip;
 	min-height: 100vh;
 	padding-block: var(--site-header-height) var(--site-footer-height);
 	background: var(--paper);
@@ -92,6 +99,39 @@ input {
 .site-shell > main {
 	position: relative;
 	z-index: 1;
+}
+
+.site-toast {
+	position: fixed;
+	right: clamp(16px, 3vw, 32px);
+	bottom: clamp(16px, 3vw, 32px);
+	z-index: 1000;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	width: min(420px, calc(100vw - 32px));
+	padding: 14px;
+	border-inline-start: 4px solid #c64040;
+	border-radius: 12px;
+	background: var(--card);
+	color: var(--ink);
+	box-shadow: var(--shadow-raised);
+}
+
+.site-toast p {
+	flex: 1;
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.site-toast button {
+	border: 0;
+	background: transparent;
+	color: var(--muted);
+	cursor: pointer;
+	font-size: 22px;
+	line-height: 1;
 }
 
 .bgx-lava-lamp {
@@ -208,11 +248,11 @@ input {
 	height: 37px;
 	display: grid;
 	place-items: center;
-	border: 1px solid var(--cerulean);
+	border: 1px solid var(--accent);
 	border-radius: 12px;
 	background: var(--surface);
 	box-shadow: var(--shadow-soft);
-	color: var(--cerulean);
+	color: var(--accent);
 	font-size: 11px;
 	font-weight: 700;
 	letter-spacing: -0.07em;
@@ -236,6 +276,10 @@ input {
 	align-items: center;
 	gap: clamp(16px, 2.7vw, 36px);
 	font-size: 14px;
+}
+
+.site-nav > a {
+	white-space: nowrap;
 }
 
 .site-header-controls {
@@ -382,8 +426,7 @@ input {
 
 .section-wrap {
 	width: min(calc(100% - 64px), var(--max-width));
-	margin-inline: 15%;
-	justify-self: center;
+	margin-inline: auto;
 }
 
 .hero {
@@ -418,7 +461,7 @@ input {
 	display: inline-block;
 	margin-right: 9px;
 	border-radius: 50%;
-	background: var(--tropical-teal);
+	background: var(--accent-soft);
 	box-shadow: 0 0 0 4px rgb(0 175 185 / 16%);
 	vertical-align: 1px;
 }
@@ -453,6 +496,7 @@ input {
 
 .hero-actions {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 12px;
 	margin-top: 29px;
 }
@@ -478,15 +522,23 @@ input {
 }
 
 .button-primary {
-	border-color: var(--cerulean);
-	background: var(--cerulean);
+	border-color: var(--accent);
+	background: var(--accent);
+}
+.button-primary,
+.button-primary .inline-icon,
+.carousel-button:hover .inline-icon,
+.image-arrow:hover .inline-icon {
 	color: #fff;
 }
 
 .button-primary:hover {
-	border-color: var(--tropical-teal);
-	background: var(--tropical-teal);
-	color: #fff;
+	border-color: var(--accent-soft);
+	background: var(--accent-soft);
+}
+.button-primary:hover,
+.button-primary:hover .inline-icon {
+	color: var(--ink);
 }
 
 .button-secondary {
@@ -538,7 +590,7 @@ input {
 }
 
 .hero-monogram span {
-	color: var(--vibrant-coral);
+	color: var(--accent);
 }
 
 .monogram {
@@ -681,6 +733,69 @@ input {
 	font-weight: 500;
 }
 
+.section-catalog-link {
+	min-height: 42px;
+	gap: 10px;
+	padding-inline: 16px;
+	border-radius: 999px;
+	white-space: nowrap;
+}
+
+.catalog-section {
+	padding-block: 45px 100px;
+}
+
+.catalog-back-link {
+	margin-bottom: 38px;
+}
+
+.catalog-heading {
+	margin-bottom: 40px;
+}
+
+.catalog-heading h1 {
+	margin: 0;
+	font-size: clamp(38px, 5vw, 62px);
+	font-weight: 500;
+	letter-spacing: -0.07em;
+	line-height: 1.05;
+}
+
+.catalog-count {
+	font-family: "Fira Code", monospace;
+	font-size: 14px;
+	white-space: nowrap;
+}
+
+.catalog-grid {
+	display: grid;
+	align-items: stretch;
+}
+
+.catalog-grid-projects {
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+	gap: 24px;
+}
+
+.catalog-grid-certifications {
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+	gap: 20px;
+}
+
+.catalog-grid .project-card {
+	flex: initial;
+	width: 100%;
+	height: 100%;
+	min-height: 460px;
+}
+
+.catalog-grid .certification-card {
+	flex: initial;
+	width: 100%;
+	height: 100%;
+	min-height: 400px;
+}
+
 .carousel-controls {
 	display: flex;
 	gap: 8px;
@@ -706,7 +821,7 @@ input {
 
 .carousel-button:hover {
 	transform: translateY(-2px);
-	background: var(--cerulean);
+	background: var(--accent);
 	box-shadow: var(--shadow-raised);
 	color: white;
 }
@@ -721,13 +836,32 @@ input {
 	padding: 4px 3px 22px;
 	scroll-behavior: smooth;
 	scroll-snap-type: x mandatory;
-	scrollbar-color: var(--tropical-teal) var(--surface);
+	scrollbar-color: var(--accent-soft) var(--surface);
 	scrollbar-width: thin;
 	overscroll-behavior-x: contain;
 }
 
+.project-carousel[data-infinite-ready],
+.certification-carousel[data-infinite-ready] {
+	overflow: hidden;
+	padding-top: 8px;
+	scroll-snap-type: none;
+	scrollbar-width: none;
+	touch-action: pan-y;
+}
+
+.project-carousel[data-infinite-ready] > .project-track,
+.certification-carousel[data-infinite-ready] > .certification-track {
+	will-change: transform;
+}
+
+.project-carousel[data-infinite-ready]::-webkit-scrollbar,
+.certification-carousel[data-infinite-ready]::-webkit-scrollbar {
+	display: none;
+}
+
 .project-carousel:focus-visible {
-	outline: 2px solid var(--cerulean);
+	outline: 2px solid var(--accent);
 	outline-offset: 4px;
 }
 
@@ -781,8 +915,8 @@ input {
 	height: 100%;
 	display: grid;
 	place-items: center;
-	background: radial-gradient(circle at 50% 45%, var(--soft-apricot), var(--surface) 66%);
-	color: var(--cerulean);
+	background: radial-gradient(circle at 50% 45%, var(--accent-soft), var(--surface) 66%);
+	color: var(--accent);
 	font-family: "Fira Code", monospace;
 	font-size: clamp(72px, 12vw, 150px);
 	font-size: clamp(2rem, 34cqi, 9rem);
@@ -791,7 +925,7 @@ input {
 }
 
 .project-cover-placeholder span {
-	color: var(--vibrant-coral);
+	color: var(--accent);
 }
 
 .project-image-link:hover .project-cover {
@@ -816,7 +950,7 @@ input {
 
 .project-image-link:hover .image-arrow {
 	transform: rotate(45deg);
-	background: var(--cerulean);
+	background: var(--accent);
 	color: white;
 }
 
@@ -929,13 +1063,13 @@ input {
 	padding: 4px 3px 20px;
 	scroll-behavior: smooth;
 	scroll-snap-type: x mandatory;
-	scrollbar-color: var(--tropical-teal) var(--surface);
+	scrollbar-color: var(--accent-soft) var(--surface);
 	scrollbar-width: thin;
 	overscroll-behavior-x: contain;
 }
 
 .certification-carousel:focus-visible {
-	outline: 2px solid var(--cerulean);
+	outline: 2px solid var(--accent);
 	outline-offset: 4px;
 }
 
@@ -1025,6 +1159,7 @@ input {
 .credential-id {
 	font-family: "Fira Code", monospace;
 	font-size: 11px !important;
+	overflow-wrap: anywhere;
 }
 
 .certification-links {
@@ -1061,7 +1196,8 @@ input {
 
 .social-links {
 	display: flex;
-	gap: 24px;
+	flex-wrap: wrap;
+	gap: 16px 24px;
 }
 
 .contact-section {
@@ -1096,13 +1232,15 @@ input {
 
 .contact-email {
 	display: inline-flex;
-	gap: 14px;
+	align-items: center;
+	gap: 10px;
 	padding-bottom: 5px;
 	border-bottom: 1px solid var(--accent);
 	color: var(--accent);
 	font-size: 13px;
 	font-weight: 600;
 	margin-bottom: 15px;
+	overflow-wrap: anywhere;
 }
 
 .contact-number {
@@ -1171,7 +1309,7 @@ input {
 	padding: 0.12em 0.35em;
 	border-radius: 5px;
 	background: var(--surface);
-	color: var(--cerulean);
+	color: var(--accent);
 	font-size: 0.9em;
 }
 
@@ -1228,7 +1366,7 @@ input {
 }
 
 .detail-carousel:focus-visible {
-	outline: 2px solid var(--cerulean);
+	outline: 2px solid var(--accent);
 	outline-offset: 6px;
 	border-radius: 14px;
 }
@@ -1312,7 +1450,7 @@ input {
 	overflow-x: auto;
 	padding: 2px;
 	scrollbar-width: thin;
-	scrollbar-color: var(--tropical-teal) var(--surface);
+	scrollbar-color: var(--accent-soft) var(--surface);
 }
 
 .detail-carousel-thumb {
@@ -1336,7 +1474,7 @@ input {
 
 .detail-carousel-thumb.is-active {
 	opacity: 1;
-	border-color: var(--cerulean);
+	border-color: var(--accent);
 }
 
 .detail-carousel-thumb img {
@@ -1435,15 +1573,16 @@ input {
 }
 
 .button.demo-trigger {
-	border: 1px solid var(--cerulean);
-	background: var(--cerulean);
+	border: 1px solid var(--accent);
+	background: var(--accent);
 	color: #fff;
 	text-align: center;
 }
 
 .button.demo-trigger:hover {
-	border-color: var(--tropical-teal);
-	background: var(--tropical-teal);
+	border-color: var(--accent-soft);
+	background: var(--accent-soft);
+	color: var(--ink);
 }
 
 .demo-dialog {
@@ -1500,7 +1639,7 @@ input {
 }
 
 .demo-dialog-eyebrow {
-	color: var(--cerulean);
+	color: var(--accent);
 	font-family: 'Fira Code', monospace;
 	font-size: 11px;
 	letter-spacing: 0.08em;
@@ -1531,8 +1670,8 @@ input {
 
 .demo-dialog-close:hover {
 	transform: scale(1.06);
-	background: var(--cerulean);
-	border-color: var(--cerulean);
+	background: var(--accent);
+	border-color: var(--accent);
 	color: #fff;
 }
 
@@ -1818,7 +1957,7 @@ input {
 	}
 
 	.hero h1 {
-		font-size: clamp(56px, 15vw, 78px);
+		font-size: clamp(42px, 13vw, 72px);
 	}
 
 	.hero-role {
@@ -1848,11 +1987,63 @@ input {
 		margin-bottom: 22px;
 	}
 
+	.section-heading-left.row-reverse,
+	.section-heading-kicker.row-reverse {
+		flex-direction: row !important;
+		justify-content: flex-start !important;
+		justify-items: start !important;
+	}
+
+	.section-heading-number {
+		font-size: clamp(36px, 11vw, 56px);
+		line-height: 0.85;
+		margin-right: 12px;
+	}
+
 	.section-heading-aside {
 		align-items: center;
 		justify-content: space-between;
+		flex-wrap: wrap;
 		gap: 12px;
 		margin-top: 14px;
+	}
+
+	.section-heading-aside.row-reverse {
+		flex-direction: row !important;
+		justify-content: space-between !important;
+	}
+
+	.section-catalog-link {
+		font-size: 11px;
+		padding-inline: 14px;
+	}
+
+	.catalog-section {
+		padding-block: 32px 70px;
+	}
+
+	.catalog-back-link {
+		margin-bottom: 28px;
+	}
+
+	.catalog-heading {
+		margin-bottom: 28px;
+	}
+
+	.catalog-grid-projects,
+	.catalog-grid-certifications {
+		grid-template-columns: 1fr;
+		gap: 16px;
+	}
+
+	.catalog-grid .project-card {
+		height: auto;
+		min-height: 0;
+	}
+
+	.catalog-grid .certification-card {
+		height: auto;
+		min-height: 0;
 	}
 
 	.section-aside {
@@ -1875,8 +2066,8 @@ input {
 	}
 
 	.project-card {
-		flex-basis: min(80vw, 390px);
-		height: 500px;
+		flex-basis: min(82vw, 340px);
+		height: 490px;
 	}
 
 	.certification-track {
@@ -1908,16 +2099,19 @@ input {
 
 	.site-footer {
 		min-height: var(--site-footer-height);
-		padding-inline: 12px;
+		gap: 10px;
+		padding-inline: 14px;
+		font-size: 11px;
 	}
 
 	.site-footer p {
-		max-width: 140px;
+		max-width: 150px;
 		text-align: center;
 	}
 
 	.back-to-top {
-		font-size: 9px;
+		font-size: 10px;
+		white-space: nowrap;
 	}
 
 	.project-detail {
@@ -1929,7 +2123,8 @@ input {
 	}
 
 	.detail-header h1 {
-		font-size: 48px;
+		font-size: clamp(32px, 10vw, 48px);
+		overflow-wrap: break-word;
 	}
 
 	.detail-body {

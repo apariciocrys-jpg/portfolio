@@ -1,0 +1,59 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import BaseLayout from './BaseLayout.astro';
+import CertificationCard from './CertificationCard.astro';
+import { useTranslations, type Locale } from '../i18n/ui';
+import { ArrowLeft } from '@lucide/astro';
+
+interface Props {
+	lang: Locale;
+	adminAuthenticated: boolean;
+}
+
+const { lang, adminAuthenticated } = Astro.props;
+const t = useTranslations(lang);
+const homeHref = getRelativeLocaleUrl(lang);
+const { data: certifications, error } = await Astro.locals.supabase
+	.from('certifications')
+	.select('*')
+	.eq('is_visible', true)
+	.order('display_order', { ascending: true });
+
+if (error) throw new Error(`Could not load certifications: ${error.message}`);
+---
+
+<BaseLayout
+	lang={lang}
+	title={`${t('allCertificationsHeading')} — Crysthel Aparicio`}
+	description={t('certificationsCatalogDescription')}
+	adminAuthenticated={adminAuthenticated}
+>
+	<section class="catalog-section section-wrap" aria-labelledby="all-certifications-title">
+		<a class="button button-secondary catalog-back-link" href={`${homeHref}#certifications`}>
+			<ArrowLeft class="inline-icon" size={16} aria-hidden="true" /> {t('backToHome')}
+		</a>
+		<div class="section-heading catalog-heading">
+			<div class="section-heading-left">
+				<span class="section-heading-number">02</span>
+				<div class="section-heading-titles">
+					<p class="eyebrow section-heading-kicker">
+						<span>{lang === 'es' ? 'Aprendizaje continuo' : 'Continuous learning'}</span>
+					</p>
+					<h1 id="all-certifications-title">{t('allCertificationsHeading')}<span class="hero-period">.</span></h1>
+				</div>
+			</div>
+			<p class="section-aside catalog-count">
+				<span class="heading-count">({String(certifications.length).padStart(2, '0')})</span>
+			</p>
+		</div>
+		{certifications.length > 0 ? (
+			<div class="catalog-grid catalog-grid-certifications">
+				{certifications.map((certification) => (
+					<CertificationCard certification={certification} lang={lang} />
+				))}
+			</div>
+		) : (
+			<p class="empty-state">{t('certificationsEmpty')}</p>
+		)}
+	</section>
+</BaseLayout>
