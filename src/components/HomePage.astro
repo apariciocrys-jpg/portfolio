@@ -3,6 +3,7 @@ import { isAuthSessionMissingError } from '@supabase/supabase-js';
 import BaseLayout from './BaseLayout.astro';
 import ProjectCard from './ProjectCard.astro';
 import { useTranslations, type Locale } from '../i18n/ui';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from '@lucide/astro';
 
 interface Props {
 	lang: Locale;
@@ -61,8 +62,8 @@ const formatDate = (date: string) => dateFormatter.format(new Date(`${date}T00:0
 			<p class="hero-role">{role}</p>
 			<p class="hero-bio">{heroBio}</p>
 			<div class="hero-actions">
-				<a class="button button-primary" href="#projects">{t('navProjects')} <span aria-hidden="true">↓</span></a>
-				<a class="button button-secondary" href="#contact">{t('navContact')} <span aria-hidden="true">↗</span></a>
+				<a class="button button-primary" href="#projects">{t('navProjects')} <ArrowDown class="inline-icon" size={16} aria-hidden="true" /></a>
+				<a class="button button-secondary" href="#contact">{t('navContact')} <ArrowUpRight class="inline-icon" size={16} aria-hidden="true" /></a>
 			</div>
 		</div>
 		<div class="hero-aside" aria-hidden="true">
@@ -91,8 +92,8 @@ const formatDate = (date: string) => dateFormatter.format(new Date(`${date}T00:0
 			<div class="section-heading-aside">
 				<p class="section-aside"><span>{t('featuredLabel')} <span class="heading-count">({String(visibleProjectCount).padStart(2, '0')})</span></span></p>
 				<div class="carousel-controls" aria-label={t('carouselLabel')}>
-					<button class="carousel-button" type="button" data-carousel-scroll="-1" aria-controls="project-carousel" aria-label={t('carouselPrevious')}>←</button>
-					<button class="carousel-button" type="button" data-carousel-scroll="1" aria-controls="project-carousel" aria-label={t('carouselNext')}>→</button>
+					<button class="carousel-button" type="button" data-carousel-scroll="-1" aria-controls="project-carousel" aria-label={t('carouselPrevious')}><ArrowLeft class="inline-icon" size={18} aria-hidden="true" /></button>
+					<button class="carousel-button" type="button" data-carousel-scroll="1" aria-controls="project-carousel" aria-label={t('carouselNext')}><ArrowRight class="inline-icon" size={18} aria-hidden="true" /></button>
 				</div>
 			</div>
 		</div>
@@ -125,8 +126,8 @@ const formatDate = (date: string) => dateFormatter.format(new Date(`${date}T00:0
 				<div class="section-heading-aside row-reverse">
 					<p class="section-aside"><span>{t('certificationsCountLabel')} <span class="heading-count">({String(visibleCertificationsCount).padStart(2, '0')})</span></span></p>
 					<div class="carousel-controls" aria-label={t('certificationsCarouselLabel')}>
-						<button class="carousel-button" type="button" data-carousel-scroll="-1" aria-controls="certification-carousel" aria-label={t('certificationsCarouselPrevious')}>←</button>
-						<button class="carousel-button" type="button" data-carousel-scroll="1" aria-controls="certification-carousel" aria-label={t('certificationsCarouselNext')}>→</button>
+						<button class="carousel-button" type="button" data-carousel-scroll="-1" aria-controls="certification-carousel" aria-label={t('certificationsCarouselPrevious')}><ArrowLeft class="inline-icon" size={18} aria-hidden="true" /></button>
+						<button class="carousel-button" type="button" data-carousel-scroll="1" aria-controls="certification-carousel" aria-label={t('certificationsCarouselNext')}><ArrowRight class="inline-icon" size={18} aria-hidden="true" /></button>
 					</div>
 				</div>
 			)}
@@ -162,12 +163,12 @@ const formatDate = (date: string) => dateFormatter.format(new Date(`${date}T00:0
 									<div class="certification-links">
 										{certification.credential_url && (
 											<a class="text-link" href={certification.credential_url} target="_blank" rel="noopener noreferrer">
-												{t('verifyCredential')} <span aria-hidden="true">↗</span>
+												{t('verifyCredential')} <ArrowUpRight class="inline-icon" size={14} aria-hidden="true" />
 											</a>
 										)}
 										{certification.pdf_url && (
 											<a class="text-link" href={certification.pdf_url} target="_blank" rel="noopener noreferrer">
-												{t('downloadCertificate')} <span aria-hidden="true">↗</span>
+												{t('downloadCertificate')} <ArrowUpRight class="inline-icon" size={14} aria-hidden="true" />
 											</a>
 										)}
 									</div>
@@ -190,8 +191,8 @@ const formatDate = (date: string) => dateFormatter.format(new Date(`${date}T00:0
 			<p class="about-bio">{aboutBio}</p>
 			<div class="social-links">
 				{resumeDownloadUrl && (
-					<a class="text-link" href={resumeDownloadUrl}>
-						{t('downloadResume')} <span aria-hidden="true">↗</span>
+					<a class="button button-secondary" href={resumeDownloadUrl}>
+						{t('downloadResume')} <ArrowUpRight class="inline-icon" size={14} aria-hidden="true" />
 					</a>
 				)}
 			</div>
@@ -203,10 +204,10 @@ const formatDate = (date: string) => dateFormatter.format(new Date(`${date}T00:0
 			<p class="eyebrow"><span class="status-dot"></span>{t('navContact')}</p>
 			<h2 id="contact-title">{t('contactHeading')}<span class="hero-period">.</span></h2>
 			<p>{t('contactPrompt')}</p>
-			<a class="contact-email" href={`mailto:${profile.email}`}>{profile.email} <span aria-hidden="true">↗</span></a>
+			<a class="contact-email" href={`mailto:${profile.email}`}>{profile.email} <ArrowUpRight class="inline-icon" size={14} aria-hidden="true" /></a>
 			<div class="social-links">
 				{profile.socials.map((social) => (
-					<a class="text-link" href={social.url} target="_blank" rel="noopener noreferrer">{social.label} <span aria-hidden="true">↗</span></a>
+					<a class="text-link" href={social.url} target="_blank" rel="noopener noreferrer">{social.label} <ArrowUpRight class="inline-icon" size={14} aria-hidden="true" /></a>
 				))}
 			</div>
 		</div>

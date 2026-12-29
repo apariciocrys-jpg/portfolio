@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../components/BaseLayout.astro';
+import { ArrowUpRight } from '@lucide/astro';
 
 const lang = Astro.url.pathname === '/es' || Astro.url.pathname.startsWith('/es/') ? 'es' : 'en';
 const isSpanish = lang === 'es';
@@ -23,7 +24,7 @@ const description = isSpanish
 					? 'No encontramos la página que buscas. Vuelve al portafolio y sigue explorando.'
 					: "We couldn't find the page you're looking for. Head back to the portfolio and keep exploring."}
 			</p>
-			<a class="button button-primary" href={isSpanish ? '/es' : '/'}>{isSpanish ? 'Volver al portafolio' : 'Back to portfolio'} <span aria-hidden="true">↗</span></a>
+			<a class="button button-primary" href={isSpanish ? '/es' : '/'}>{isSpanish ? 'Volver al portafolio' : 'Back to portfolio'} <ArrowUpRight class="inline-icon" size={16} aria-hidden="true" /></a>
 		</div>
 		<div class="not-found-art" aria-hidden="true">
 			<div class="orbit orbit-outer"></div>

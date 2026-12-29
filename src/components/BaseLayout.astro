@@ -2,6 +2,8 @@
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import type { Locale } from '../i18n/ui';
 import { useTranslations } from '../i18n/ui';
+import { ArrowUp, Languages, Moon, Sun } from '@lucide/astro';
+import LavaLamp from './LavaLamp.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -51,6 +53,7 @@ const homeHref = getRelativeLocaleUrl(lang);
 	</head>
 	<body>
 		<div class="site-shell">
+			<LavaLamp />
 			<header class="site-header">
 				<a class="wordmark" href={homeHref} aria-label="Home">
 					<span class="wordmark-mark"><img src="/favicon.svg" width="40px" height="40px" class="monogram" alt="CA Monogram"></span>
@@ -71,11 +74,14 @@ const homeHref = getRelativeLocaleUrl(lang);
 						data-language-switch
 						aria-label={`${t('languageLabel')}: ${t('switchLanguage')}`}
 					>
-						{t('switchLanguage')}
+						<Languages class="inline-icon" size={16} aria-hidden="true" />
+						<span class="language-link-label-full">{t('switchLanguage')}</span>
+						<span class="language-link-label-short" aria-hidden="true">{otherLocale.toUpperCase()}</span>
 					</a>
 					<input class="theme-checkbox" type="checkbox" id="theme-toggle" />
 					<label class="theme-switch" for="theme-toggle">
-						<span class="theme-icon" aria-hidden="true">◐</span>
+						<Moon class="theme-icon theme-icon-moon" size={16} aria-hidden="true" />
+						<Sun class="theme-icon theme-icon-sun" size={16} aria-hidden="true" />
 						<span class="theme-label-light">{t('themeDark')}</span>
 						<span class="theme-label-dark">{t('themeLight')}</span>
 					</label>
@@ -135,7 +141,7 @@ const homeHref = getRelativeLocaleUrl(lang);
 			<footer class="site-footer">
 				<a class="footer-mark" href={homeHref}><img src="/favicon.svg" width="40px" height="40px" class="monogram" alt="CA Monogram"></a>
 				<p>{t('footerNote')}</p>
-				<a class="back-to-top" href="#main-content">{lang === 'es' ? 'Volver arriba ↑' : 'Back to top ↑'}</a>
+				<a class="back-to-top" href="#main-content">{lang === 'es' ? 'Volver arriba' : 'Back to top'} <ArrowUp class="inline-icon" size={14} aria-hidden="true" /></a>
 			</footer>
 		</div>
 		<script is:inline>

@@ -14,12 +14,15 @@
 	--line: rgb(0 129 167 / 20%);
 	--accent: var(--cerulean);
 	--accent-soft: var(--soft-apricot);
-	--card: #fffefa;
+	--card: var(--paper);
 	--shadow-soft: 0 8px 24px rgb(18 64 74 / 8%);
 	--shadow-raised: 0 16px 36px rgb(18 64 74 / 15%);
 	--max-width: 1240px;
 	--site-header-height: 94px;
 	--site-footer-height: 90px;
+	--lava-top: #a7e0e1;
+	--lava-bottom: var(--soft-apricot);
+	--lava-size: clamp(16px, 1.5vw, 24px);
 	font-family: "Plus Jakarta Sans", sans-serif;
 	font-synthesis: none;
 	text-rendering: optimizeLegibility;
@@ -34,9 +37,11 @@
 	--line: rgb(0 175 185 / 28%);
 	--accent: #00afb9;
 	--accent-soft: #314b48;
-	--card: #173037;
+	--card: var(--paper);
 	--shadow-soft: 0 8px 24px rgb(0 0 0 / 18%);
 	--shadow-raised: 0 18px 40px rgb(0 0 0 / 30%);
+	--lava-top: #0b5d69;
+	--lava-bottom: rgba(250, 162, 79, 0.685);
 }
 
 * {
@@ -75,11 +80,104 @@ input {
 }
 
 .site-shell {
+	position: relative;
+	isolation: isolate;
 	min-height: 100vh;
 	padding-block: var(--site-header-height) var(--site-footer-height);
 	background: var(--paper);
 	color: var(--ink);
 	transition: color 180ms ease, background-color 180ms ease;
+}
+
+.site-shell > main {
+	position: relative;
+	z-index: 1;
+}
+
+.bgx-lava-lamp {
+	position: fixed;
+	inset: var(--site-header-height) 0 var(--site-footer-height);
+	z-index: 0;
+	overflow: hidden;
+	pointer-events: none;
+	container-type: size;
+	font-size: var(--lava-size, 16px);
+}
+
+.bgx-lava-lamp-svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+
+.bgx-lava-lamp-stop-top {
+	stop-color: var(--lava-top);
+}
+
+.bgx-lava-lamp-stop-mid {
+	stop-color: color-mix(in oklch, var(--lava-top) 50%, var(--lava-bottom));
+}
+
+.bgx-lava-lamp-stop-bottom {
+	stop-color: var(--lava-bottom);
+}
+
+.bgx-lava-lamp-anchor-top {
+	y: -2.4em;
+	height: 3.1em;
+}
+
+.bgx-lava-lamp-pool-top {
+	ry: 2.3em;
+}
+
+.bgx-lava-lamp-anchor-bottom {
+	y: calc(100% - 0.7em);
+	height: 3.1em;
+}
+
+.bgx-lava-lamp-pool-bottom {
+	ry: 2.6em;
+}
+
+.bgx-lava-lamp-bubble {
+	animation: bgx-lava-lamp-rise var(--t) cubic-bezier(0.45, 0, 0.55, 1) var(--d) infinite;
+}
+
+.bgx-lava-lamp-bubble ellipse {
+	cx: var(--x);
+	cy: 50%;
+	rx: calc(var(--size) / 2);
+	ry: calc(var(--size) / 2);
+	transform-box: fill-box;
+	transform-origin: center;
+	animation: bgx-lava-lamp-squish calc(var(--t) / 2) ease-in-out var(--d) infinite alternate;
+}
+
+.bgx-lava-lamp-bubble:nth-of-type(1) { --x: 8%;  --size: 5em;   --t: 13s;   --d: -2s;  --drift: 0.9em; }
+.bgx-lava-lamp-bubble:nth-of-type(2) { --x: 24%; --size: 3.6em; --t: 10s;   --d: -7s;  --drift: -0.65em; }
+.bgx-lava-lamp-bubble:nth-of-type(3) { --x: 42%; --size: 6.2em; --t: 16s;   --d: -12s; --drift: 1.1em; }
+.bgx-lava-lamp-bubble:nth-of-type(4) { --x: 60%; --size: 4.2em; --t: 11.5s; --d: -4s;  --drift: -0.75em; }
+.bgx-lava-lamp-bubble:nth-of-type(5) { --x: 76%; --size: 5.6em; --t: 14s;   --d: -9s;  --drift: 1em; }
+.bgx-lava-lamp-bubble:nth-of-type(6) { --x: 91%; --size: 3.8em; --t: 9s;    --d: -1s;  --drift: -0.7em; }
+
+@keyframes bgx-lava-lamp-rise {
+	0%, 100% {
+		transform: translate(0, 56cqh);
+	}
+	50% {
+		transform: translate(var(--drift, 0.8em), -56cqh);
+	}
+}
+
+@keyframes bgx-lava-lamp-squish {
+	from {
+		transform: scale(1, 1);
+	}
+	to {
+		transform: scale(0.84, 1.2);
+	}
 }
 
 .site-header {
@@ -94,8 +192,9 @@ input {
 	gap: 24px;
 	margin: 0;
 	padding-inline: max(32px, calc((100% - var(--max-width)) / 2));
-	background: var(--paper);
-	border-bottom: 1px solid var(--line);
+	background: var(--lava-top);
+	border-bottom: 0;
+	transition: color 180ms ease, background-color 180ms ease;
 }
 
 .wordmark {
@@ -136,7 +235,7 @@ input {
 	display: flex;
 	align-items: center;
 	gap: clamp(16px, 2.7vw, 36px);
-	font-size: 12px;
+	font-size: 14px;
 }
 
 .site-header-controls {
@@ -147,11 +246,14 @@ input {
 }
 
 .site-nav > a:not(.language-link) {
-	color: var(--muted);
+	color: color-mix(in srgb, var(--ink) 82%, var(--lava-top));
 	transition: color 160ms ease;
 }
 
-.site-nav > a:hover,
+.site-nav > a:hover {
+	color: var(--ink);
+}
+
 .text-link:hover,
 .quiet-link:hover,
 .back-link:hover {
@@ -160,7 +262,7 @@ input {
 
 .site-nav > .admin-panel-link {
 	padding: 7px 10px;
-	border: 1px solid var(--line);
+	border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
 	border-radius: 9px;
 	color: var(--ink);
 	font-size: 11px;
@@ -176,15 +278,20 @@ input {
 .language-link {
 	display: inline-flex;
 	align-items: center;
+	gap: 6px;
 	padding: 0 0 0 clamp(12px, 2vw, 24px);
 	border: 0;
-	border-left: 1px solid var(--line);
+	border-left: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
 	border-radius: 0;
 	background: transparent;
 	color: inherit;
 	cursor: pointer;
 	font: inherit;
 	font-weight: 600;
+}
+
+.language-link-label-short {
+	display: none;
 }
 
 .theme-checkbox {
@@ -213,15 +320,35 @@ input {
 	display: inline-flex;
 	align-items: center;
 	gap: 7px;
-	color: var(--muted);
+	color: color-mix(in srgb, var(--ink) 82%, var(--lava-top));
 	cursor: pointer;
 	user-select: none;
 }
 
 .theme-icon {
-	color: var(--accent);
-	font-size: 16px;
-	line-height: 1;
+	color: var(--ink);
+	width: 16px;
+	height: 16px;
+	flex: 0 0 auto;
+}
+
+.theme-icon-sun {
+	display: none;
+}
+
+:root[data-theme="dark"] .theme-icon-moon {
+	display: none;
+}
+
+:root[data-theme="dark"] .theme-icon-sun {
+	display: block;
+}
+
+.inline-icon {
+	display: inline-block;
+	vertical-align: -0.15em;
+	flex: 0 0 auto;
+	color: var(--ink);
 }
 
 .theme-label-dark {
@@ -255,7 +382,8 @@ input {
 
 .section-wrap {
 	width: min(calc(100% - 64px), var(--max-width));
-	margin-inline: auto;
+	margin-inline: 15%;
+	justify-self: center;
 }
 
 .hero {
@@ -277,8 +405,8 @@ input {
 .eyebrow {
 	margin: 0 0 22px;
 	color: var(--muted);
-	font-size: 10px;
-	font-weight: 600;
+	font-size: 12px;
+	font-weight: 500;
 	letter-spacing: 0.15em;
 	line-height: 1.4;
 	text-transform: uppercase;
@@ -319,7 +447,7 @@ input {
 	max-width: 480px;
 	margin: 12px 0 0;
 	color: var(--muted);
-	font-size: 14px;
+	font-size: 15px;
 	line-height: 1.85;
 }
 
@@ -339,7 +467,7 @@ input {
 	border: 1px solid var(--line);
 	border-radius: 12px;
 	box-shadow: var(--shadow-soft);
-	font-size: 11px;
+	font-size: 12px;
 	font-weight: 600;
 	transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease, color 180ms ease, border-color 180ms ease;
 }
@@ -361,6 +489,10 @@ input {
 	color: #fff;
 }
 
+.button-secondary {
+	background: var(--paper);
+}
+
 .button-secondary:hover {
 	border-color: var(--ink);
 }
@@ -374,7 +506,6 @@ input {
 	place-items: center;
 	margin-right: 5%;
 	border-radius: 50%;
-	background: radial-gradient(circle at 50% 50%, var(--soft-apricot) 0, var(--surface) 44%, transparent 70%);
 }
 
 .orbit {
@@ -434,9 +565,10 @@ input {
 	position: absolute;
 	margin: 0;
 	color: var(--muted);
-	font-size: 9px;
+	font-size: 12px;
 	letter-spacing: 0.13em;
 	text-transform: uppercase;
+	font-weight: 600;
 }
 
 .hero-aside-note {
@@ -545,7 +677,8 @@ input {
 	max-width: 245px;
 	margin: 0 0 5px;
 	color: var(--muted);
-	font-size: 12px;
+	font-size: 13px;
+	font-weight: 500;
 }
 
 .carousel-controls {
@@ -726,7 +859,7 @@ input {
 	max-width: 490px;
 	margin: 8px 0 13px;
 	color: var(--muted);
-	font-size: 12px;
+	font-size: 13px;
 	line-height: 1.75;
 	display: -webkit-box;
 	overflow: hidden;
@@ -748,9 +881,10 @@ input {
 	border: 1px solid var(--line);
 	border-radius: 20px;
 	color: var(--muted);
-	font-size: 9px;
+	font-size: 12px;
 	font-family: "Fira Code", monospace;
-	line-height: 1.4;
+	line-height: 1.5;
+	background: color-mix(in srgb, var(--accent-soft) 45%, transparent);
 }
 
 .project-links {
@@ -867,7 +1001,7 @@ input {
 
 .certification-content h3 {
 	margin: 0;
-	font-size: 15px;
+	font-size: 16px;
 	font-weight: 500;
 	line-height: 1.4;
 	display: -webkit-box;
@@ -879,7 +1013,8 @@ input {
 .certification-content p {
 	margin: 8px 0 0;
 	color: var(--muted);
-	font-size: 12px;
+	font-size: 13px;
+	font-weight: 400;
 	display: -webkit-box;
 	overflow: hidden;
 	-webkit-box-orient: vertical;
@@ -889,7 +1024,7 @@ input {
 .certification-date,
 .credential-id {
 	font-family: "Fira Code", monospace;
-	font-size: 10px !important;
+	font-size: 11px !important;
 }
 
 .certification-links {
@@ -920,7 +1055,7 @@ input {
 	max-width: 520px;
 	margin: 22px 0;
 	color: var(--muted);
-	font-size: 14px;
+	font-size: 16px;
 	line-height: 1.9;
 }
 
@@ -956,7 +1091,7 @@ input {
 .contact-content > p:not(.eyebrow) {
 	margin: 14px 0 18px;
 	color: var(--muted);
-	font-size: 13px;
+	font-size: 16px;
 }
 
 .contact-email {
@@ -992,10 +1127,11 @@ input {
 	gap: 16px;
 	margin: 0;
 	padding-inline: max(32px, calc((100% - var(--max-width)) / 2));
-	background: var(--paper);
-	border-top: 1px solid var(--line);
-	color: var(--muted);
-	font-size: 10px;
+	background: var(--lava-bottom);
+	border-top: 0;
+	color: color-mix(in srgb, var(--ink) 82%, var(--lava-bottom));
+	font-size: 14px;
+	transition: color 180ms ease, background-color 180ms ease;
 }
 
 .footer-mark {
@@ -1014,11 +1150,16 @@ input {
 }
 
 .back-to-top:hover {
-	color: var(--accent);
+	color: var(--ink);
 }
 
 .project-detail {
 	padding-block: 45px 100px;
+	padding-left: 20px;
+	padding-right:20px;
+  	backdrop-filter: blur(12px);
+  	-webkit-backdrop-filter: blur(12px); /* Safari support */
+  	border-radius: 16px;
 }
 
 .detail-prose code,
@@ -1479,6 +1620,14 @@ input {
 		border-left: 0;
 	}
 
+	.language-link-label-full {
+		display: none;
+	}
+
+	.language-link-label-short {
+		display: inline;
+	}
+
 	.theme-label-light,
 	.theme-label-dark {
 		position: absolute;
@@ -1536,8 +1685,7 @@ input {
 		flex-direction: column;
 		gap: 4px;
 		padding: 22px 18px;
-		border-inline-start: 1px solid var(--line);
-		background: var(--card);
+		background: linear-gradient(to bottom, var(--lava-top) 0%, var(--lava-top) 40%, transparent 100%);
 		box-shadow: var(--shadow-raised);
 		overflow-y: auto;
 		animation: mobile-nav-enter 180ms ease-out both;
@@ -1600,6 +1748,7 @@ input {
 
 	.contact-section {
 		min-height: 310px;
+		margin-bottom: 50px;
 	}
 
 	.contact-number {
@@ -1659,7 +1808,8 @@ input {
 	}
 
 	.theme-icon {
-		font-size: 14px;
+		width: 14px;
+		height: 14px;
 	}
 
 	.hero {
@@ -1831,7 +1981,7 @@ input {
 	}
 
 	.site-header-controls {
-		gap: 6px;
+		gap: 7px;
 	}
 
 	.language-link {
@@ -1853,6 +2003,11 @@ input {
 	.reveal-on-scroll {
 		opacity: 1 !important;
 		transform: none !important;
+	}
+
+	.bgx-lava-lamp-bubble,
+	.bgx-lava-lamp-bubble ellipse {
+		animation-play-state: paused !important;
 	}
 }
 
