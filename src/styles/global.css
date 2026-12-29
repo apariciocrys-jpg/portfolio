@@ -2,26 +2,31 @@
 
 :root {
 	color-scheme: light;
-	--cerulean: #0081a7ff;
-	--tropical-teal: #00afb9ff;
-	--light-yellow: #fdfcdcff;
-	--soft-apricot: #fed9b7ff;
-	--vibrant-coral: #f07167ff;
-	--paper: var(--light-yellow);
-	--surface: #fffef2;
-	--ink: #17343c;
-	--muted: #58727a;
-	--line: rgb(0 129 167 / 20%);
-	--accent: var(--cerulean);
-	--accent-soft: var(--soft-apricot);
+
+	/* Swatch tokens sampled from the burgundy palette */
+	--sage-slate: #757973;
+	--stone-gray: #8f8c89;
+	--taupe-greige: #a4a096;
+	--dusty-mauve: #a18890;
+	--burgundy: #521a2a;
+	--espresso-wine: #3b171f;
+
+	/* Semantic light mode */
+	--paper: #f6f2f0;
+	--surface: #fcfaf9;
+	--ink: var(--espresso-wine);
+	--muted: var(--sage-slate);
+	--line: rgb(82 26 42 / 18%);
+	--accent: var(--burgundy);
+	--accent-soft: #e6d8dc;
 	--card: var(--paper);
-	--shadow-soft: 0 8px 24px rgb(18 64 74 / 8%);
-	--shadow-raised: 0 16px 36px rgb(18 64 74 / 15%);
+	--shadow-soft: 0 8px 24px rgb(59 23 31 / 8%);
+	--shadow-raised: 0 16px 36px rgb(59 23 31 / 15%);
 	--max-width: 1240px;
 	--site-header-height: 94px;
 	--site-footer-height: 90px;
-	--lava-top: #a7e0e1;
-	--lava-bottom: var(--soft-apricot);
+	--lava-top: #cfc5c7;
+	--lava-bottom: var(--dusty-mauve);
 	--lava-size: clamp(16px, 1.5vw, 24px);
 	font-family: "Plus Jakarta Sans", sans-serif;
 	font-synthesis: none;
@@ -30,19 +35,20 @@
 
 :root[data-theme="dark"] {
 	color-scheme: dark;
-	--paper: #10252b;
-	--surface: #18343a;
-	--ink: #fdfcdc;
-	--muted: #b6ccca;
-	--line: rgb(0 175 185 / 28%);
-	--accent: #00afb9;
-	--accent-soft: #314b48;
+	--paper: #191013;
+	--surface: #26171c;
+	--ink: #f4ecee;
+	--muted: #c6b5ba;
+	--line: rgb(161 136 144 / 26%);
+	--accent: #c98a9b;
+	--accent-soft: #43242d;
 	--card: var(--paper);
-	--shadow-soft: 0 8px 24px rgb(0 0 0 / 18%);
-	--shadow-raised: 0 18px 40px rgb(0 0 0 / 30%);
-	--lava-top: #0b5d69;
-	--lava-bottom: rgba(250, 162, 79, 0.685);
+	--shadow-soft: 0 8px 24px rgb(0 0 0 / 24%);
+	--shadow-raised: 0 18px 40px rgb(0 0 0 / 38%);
+	--lava-top: var(--burgundy);
+	--lava-bottom: rgb(161 136 144 / 58%);
 }
+
 
 * {
 	box-sizing: border-box;
@@ -208,11 +214,11 @@ input {
 	height: 37px;
 	display: grid;
 	place-items: center;
-	border: 1px solid var(--cerulean);
+	border: 1px solid var(--accent);
 	border-radius: 12px;
 	background: var(--surface);
 	box-shadow: var(--shadow-soft);
-	color: var(--cerulean);
+	color: var(--accent);
 	font-size: 11px;
 	font-weight: 700;
 	letter-spacing: -0.07em;
@@ -418,7 +424,7 @@ input {
 	display: inline-block;
 	margin-right: 9px;
 	border-radius: 50%;
-	background: var(--tropical-teal);
+	background: var(--accent-soft);
 	box-shadow: 0 0 0 4px rgb(0 175 185 / 16%);
 	vertical-align: 1px;
 }
@@ -478,15 +484,23 @@ input {
 }
 
 .button-primary {
-	border-color: var(--cerulean);
-	background: var(--cerulean);
+	border-color: var(--accent);
+	background: var(--accent);
+}
+.button-primary,
+.button-primary .inline-icon,
+.carousel-button:hover .inline-icon,
+.image-arrow:hover .inline-icon {
 	color: #fff;
 }
 
 .button-primary:hover {
-	border-color: var(--tropical-teal);
-	background: var(--tropical-teal);
-	color: #fff;
+	border-color: var(--accent-soft);
+	background: var(--accent-soft);
+}
+.button-primary:hover,
+.button-primary:hover .inline-icon {
+	color: var(--ink);
 }
 
 .button-secondary {
@@ -706,7 +720,7 @@ input {
 
 .carousel-button:hover {
 	transform: translateY(-2px);
-	background: var(--cerulean);
+	background: var(--accent);
 	box-shadow: var(--shadow-raised);
 	color: white;
 }
@@ -721,13 +735,13 @@ input {
 	padding: 4px 3px 22px;
 	scroll-behavior: smooth;
 	scroll-snap-type: x mandatory;
-	scrollbar-color: var(--tropical-teal) var(--surface);
+	scrollbar-color: var(--accent-soft) var(--surface);
 	scrollbar-width: thin;
 	overscroll-behavior-x: contain;
 }
 
 .project-carousel:focus-visible {
-	outline: 2px solid var(--cerulean);
+	outline: 2px solid var(--accent);
 	outline-offset: 4px;
 }
 
@@ -782,7 +796,7 @@ input {
 	display: grid;
 	place-items: center;
 	background: radial-gradient(circle at 50% 45%, var(--soft-apricot), var(--surface) 66%);
-	color: var(--cerulean);
+	color: var(--accent);
 	font-family: "Fira Code", monospace;
 	font-size: clamp(72px, 12vw, 150px);
 	font-size: clamp(2rem, 34cqi, 9rem);
@@ -816,7 +830,7 @@ input {
 
 .project-image-link:hover .image-arrow {
 	transform: rotate(45deg);
-	background: var(--cerulean);
+	background: var(--accent);
 	color: white;
 }
 
@@ -929,13 +943,13 @@ input {
 	padding: 4px 3px 20px;
 	scroll-behavior: smooth;
 	scroll-snap-type: x mandatory;
-	scrollbar-color: var(--tropical-teal) var(--surface);
+	scrollbar-color: var(--accent-soft) var(--surface);
 	scrollbar-width: thin;
 	overscroll-behavior-x: contain;
 }
 
 .certification-carousel:focus-visible {
-	outline: 2px solid var(--cerulean);
+	outline: 2px solid var(--accent);
 	outline-offset: 4px;
 }
 
@@ -1171,7 +1185,7 @@ input {
 	padding: 0.12em 0.35em;
 	border-radius: 5px;
 	background: var(--surface);
-	color: var(--cerulean);
+	color: var(--accent);
 	font-size: 0.9em;
 }
 
@@ -1228,7 +1242,7 @@ input {
 }
 
 .detail-carousel:focus-visible {
-	outline: 2px solid var(--cerulean);
+	outline: 2px solid var(--accent);
 	outline-offset: 6px;
 	border-radius: 14px;
 }
@@ -1312,7 +1326,7 @@ input {
 	overflow-x: auto;
 	padding: 2px;
 	scrollbar-width: thin;
-	scrollbar-color: var(--tropical-teal) var(--surface);
+	scrollbar-color: var(--accent-soft) var(--surface);
 }
 
 .detail-carousel-thumb {
@@ -1336,7 +1350,7 @@ input {
 
 .detail-carousel-thumb.is-active {
 	opacity: 1;
-	border-color: var(--cerulean);
+	border-color: var(--accent);
 }
 
 .detail-carousel-thumb img {
@@ -1435,15 +1449,16 @@ input {
 }
 
 .button.demo-trigger {
-	border: 1px solid var(--cerulean);
-	background: var(--cerulean);
+	border: 1px solid var(--accent);
+	background: var(--accent);
 	color: #fff;
 	text-align: center;
 }
 
 .button.demo-trigger:hover {
-	border-color: var(--tropical-teal);
-	background: var(--tropical-teal);
+	border-color: var(--accent-soft);
+	background: var(--accent-soft);
+	color: var(--ink);
 }
 
 .demo-dialog {
@@ -1500,7 +1515,7 @@ input {
 }
 
 .demo-dialog-eyebrow {
-	color: var(--cerulean);
+	color: var(--accent);
 	font-family: 'Fira Code', monospace;
 	font-size: 11px;
 	letter-spacing: 0.08em;
@@ -1531,8 +1546,8 @@ input {
 
 .demo-dialog-close:hover {
 	transform: scale(1.06);
-	background: var(--cerulean);
-	border-color: var(--cerulean);
+	background: var(--accent);
+	border-color: var(--accent);
 	color: #fff;
 }
 
