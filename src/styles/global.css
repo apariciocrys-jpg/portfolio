@@ -88,6 +88,7 @@ input {
 .site-shell {
 	position: relative;
 	isolation: isolate;
+	overflow-x: clip;
 	min-height: 100vh;
 	padding-block: var(--site-header-height) var(--site-footer-height);
 	background: var(--paper);
@@ -277,6 +278,10 @@ input {
 	font-size: 14px;
 }
 
+.site-nav > a {
+	white-space: nowrap;
+}
+
 .site-header-controls {
 	display: flex;
 	align-items: center;
@@ -421,8 +426,7 @@ input {
 
 .section-wrap {
 	width: min(calc(100% - 64px), var(--max-width));
-	margin-inline: 15%;
-	justify-self: center;
+	margin-inline: auto;
 }
 
 .hero {
@@ -492,6 +496,7 @@ input {
 
 .hero-actions {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 12px;
 	margin-top: 29px;
 }
@@ -585,7 +590,7 @@ input {
 }
 
 .hero-monogram span {
-	color: var(--vibrant-coral);
+	color: var(--accent);
 }
 
 .monogram {
@@ -768,7 +773,7 @@ input {
 }
 
 .catalog-grid-projects {
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
 	gap: 24px;
 }
 
@@ -910,7 +915,7 @@ input {
 	height: 100%;
 	display: grid;
 	place-items: center;
-	background: radial-gradient(circle at 50% 45%, var(--soft-apricot), var(--surface) 66%);
+	background: radial-gradient(circle at 50% 45%, var(--accent-soft), var(--surface) 66%);
 	color: var(--accent);
 	font-family: "Fira Code", monospace;
 	font-size: clamp(72px, 12vw, 150px);
@@ -920,7 +925,7 @@ input {
 }
 
 .project-cover-placeholder span {
-	color: var(--vibrant-coral);
+	color: var(--accent);
 }
 
 .project-image-link:hover .project-cover {
@@ -1154,6 +1159,7 @@ input {
 .credential-id {
 	font-family: "Fira Code", monospace;
 	font-size: 11px !important;
+	overflow-wrap: anywhere;
 }
 
 .certification-links {
@@ -1190,7 +1196,8 @@ input {
 
 .social-links {
 	display: flex;
-	gap: 24px;
+	flex-wrap: wrap;
+	gap: 16px 24px;
 }
 
 .contact-section {
@@ -1225,13 +1232,15 @@ input {
 
 .contact-email {
 	display: inline-flex;
-	gap: 14px;
+	align-items: center;
+	gap: 10px;
 	padding-bottom: 5px;
 	border-bottom: 1px solid var(--accent);
 	color: var(--accent);
 	font-size: 13px;
 	font-weight: 600;
 	margin-bottom: 15px;
+	overflow-wrap: anywhere;
 }
 
 .contact-number {
@@ -1948,7 +1957,7 @@ input {
 	}
 
 	.hero h1 {
-		font-size: clamp(56px, 15vw, 78px);
+		font-size: clamp(42px, 13vw, 72px);
 	}
 
 	.hero-role {
@@ -1978,12 +1987,30 @@ input {
 		margin-bottom: 22px;
 	}
 
+	.section-heading-left.row-reverse,
+	.section-heading-kicker.row-reverse {
+		flex-direction: row !important;
+		justify-content: flex-start !important;
+		justify-items: start !important;
+	}
+
+	.section-heading-number {
+		font-size: clamp(36px, 11vw, 56px);
+		line-height: 0.85;
+		margin-right: 12px;
+	}
+
 	.section-heading-aside {
 		align-items: center;
 		justify-content: space-between;
 		flex-wrap: wrap;
 		gap: 12px;
 		margin-top: 14px;
+	}
+
+	.section-heading-aside.row-reverse {
+		flex-direction: row !important;
+		justify-content: space-between !important;
 	}
 
 	.section-catalog-link {
@@ -2039,8 +2066,8 @@ input {
 	}
 
 	.project-card {
-		flex-basis: min(80vw, 390px);
-		height: 500px;
+		flex-basis: min(82vw, 340px);
+		height: 490px;
 	}
 
 	.certification-track {
@@ -2072,16 +2099,19 @@ input {
 
 	.site-footer {
 		min-height: var(--site-footer-height);
-		padding-inline: 12px;
+		gap: 10px;
+		padding-inline: 14px;
+		font-size: 11px;
 	}
 
 	.site-footer p {
-		max-width: 140px;
+		max-width: 150px;
 		text-align: center;
 	}
 
 	.back-to-top {
-		font-size: 9px;
+		font-size: 10px;
+		white-space: nowrap;
 	}
 
 	.project-detail {
@@ -2093,7 +2123,8 @@ input {
 	}
 
 	.detail-header h1 {
-		font-size: 48px;
+		font-size: clamp(32px, 10vw, 48px);
+		overflow-wrap: break-word;
 	}
 
 	.detail-body {
