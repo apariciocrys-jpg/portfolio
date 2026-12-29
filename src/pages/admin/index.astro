@@ -9,6 +9,7 @@ import ProjectEditor from '../../components/admin/ProjectEditor.astro';
 import CertificationEditor from '../../components/admin/CertificationEditor.astro';
 import type { CertificationRow, ProfileRow, ProjectRow } from '../../lib/supabase/database.types';
 import { useTranslations } from '../../i18n/ui';
+import { CircleAlert, CircleCheck, CircleX, Languages, Moon, Sun, X } from '@lucide/astro';
 
 const supabase = Astro.locals.supabase;
 const { data: authData, error: authError } = await supabase.auth.getUser();
@@ -76,10 +77,14 @@ const t = useTranslations('en');
 							</div>
 						</div>
 						<div class="admin-session">
-							<button class="language-link" type="button" data-admin-language-toggle aria-label="Language: Español" data-i18n-attr="aria-label:languageSwitchLabel" data-i18n="switchLanguage">Español</button>
+							<button class="language-link" type="button" data-admin-language-toggle aria-label="Language: Español" data-i18n-attr="aria-label:languageSwitchLabel">
+								<Languages class="inline-icon" size={16} aria-hidden="true" />
+								<span data-i18n="switchLanguage">Español</span>
+							</button>
 							<input class="theme-checkbox" type="checkbox" id="theme-toggle" />
 							<label class="theme-switch" for="theme-toggle">
-								<span class="theme-icon" aria-hidden="true">◐</span>
+								<Moon class="theme-icon theme-icon-moon" size={16} aria-hidden="true" />
+								<Sun class="theme-icon theme-icon-sun" size={16} aria-hidden="true" />
 								<span class="theme-label-light" data-i18n="themeDark">{t('themeDark')}</span>
 								<span class="theme-label-dark" data-i18n="themeLight">{t('themeLight')}</span>
 							</label>
@@ -166,10 +171,14 @@ const t = useTranslations('en');
 						<a class="admin-brand" href="/"><img src="/favicon.svg" width="" height="" class="monogram monogram--inclined" alt="CA Monogram"></a>
 					</div>
 					<div class="admin-login-top-buttons">
-						<button class="language-link" type="button" data-admin-language-toggle aria-label="Language: Español" data-i18n-attr="aria-label:languageSwitchLabel" data-i18n="switchLanguage">Español</button>
+						<button class="language-link" type="button" data-admin-language-toggle aria-label="Language: Español" data-i18n-attr="aria-label:languageSwitchLabel">
+							<Languages class="inline-icon" size={16} aria-hidden="true" />
+							<span data-i18n="switchLanguage">Español</span>
+						</button>
 						<input class="theme-checkbox" type="checkbox" id="theme-toggle" />
 						<label class="theme-switch" for="theme-toggle">
-							<span class="theme-icon" aria-hidden="true">◐</span>
+							<Moon class="theme-icon theme-icon-moon" size={16} aria-hidden="true" />
+							<Sun class="theme-icon theme-icon-sun" size={16} aria-hidden="true" />
 							<span class="theme-label-light" data-i18n="themeDark">{t('themeDark')}</span>
 							<span class="theme-label-dark" data-i18n="themeLight">{t('themeLight')}</span>
 						</label>
@@ -187,6 +196,12 @@ const t = useTranslations('en');
 			)}
 		</main>
 
+		<div class="admin-toast-icon-templates" hidden>
+			<template data-toast-icon="success"><CircleCheck size={16} aria-hidden="true" /></template>
+			<template data-toast-icon="warning"><CircleAlert size={16} aria-hidden="true" /></template>
+			<template data-toast-icon="error"><CircleX size={16} aria-hidden="true" /></template>
+			<template data-toast-icon="dismiss"><X size={16} aria-hidden="true" /></template>
+		</div>
 		<div class="admin-toast-region" data-toast-region aria-label="Notifications" data-i18n-attr="aria-label:notifications"></div>
 
 		<dialog class="admin-confirm-dialog" data-confirm-dialog aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-description">
@@ -244,6 +259,11 @@ const t = useTranslations('en');
 			function showToast(message: string, type: AdminToastType = 'success') {
 				const region = document.querySelector<HTMLElement>('[data-toast-region]');
 				if (!region) return;
+				const cloneToastIcon = (name: string) => {
+					const template = document.querySelector<HTMLTemplateElement>(`[data-toast-icon="${name}"]`);
+					if (!template) throw new Error(`Missing toast icon template: ${name}`);
+					return template.content.cloneNode(true);
+				};
 
 				const toast = document.createElement('div');
 				toast.className = `admin-toast admin-toast-${type}`;
@@ -253,7 +273,7 @@ const t = useTranslations('en');
 				const icon = document.createElement('span');
 				icon.className = 'admin-toast-icon';
 				icon.setAttribute('aria-hidden', 'true');
-				icon.textContent = type === 'success' ? '✓' : type === 'warning' ? '!' : '×';
+				icon.append(cloneToastIcon(type));
 
 				const text = document.createElement('p');
 				text.className = 'admin-toast-message';
@@ -263,7 +283,7 @@ const t = useTranslations('en');
 				dismiss.className = 'admin-toast-dismiss';
 				dismiss.type = 'button';
 				dismiss.setAttribute('aria-label', translateAdmin('dismissNotification'));
-				dismiss.textContent = '×';
+				dismiss.append(cloneToastIcon('dismiss'));
 
 				toast.append(icon, text, dismiss);
 				region.prepend(toast);

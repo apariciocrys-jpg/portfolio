@@ -1,8 +1,10 @@
 ---
+import { isAuthSessionMissingError } from '@supabase/supabase-js';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import BaseLayout from './BaseLayout.astro';
 import { useTranslations, type Locale } from '../i18n/ui';
 import type { ProjectRow } from '../lib/supabase/database.types';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Play } from '@lucide/astro';
 
 interface Props {
 	lang: Locale;
@@ -13,6 +15,11 @@ interface Props {
 
 const { lang, project, previousProject, nextProject } = Astro.props;
 const t = useTranslations(lang);
+const { data: authData, error: authError } = await Astro.locals.supabase.auth.getUser();
+if (authError && !isAuthSessionMissingError(authError)) {
+	throw new Error(`Could not verify admin session: ${authError.message}`);
+}
+const adminAuthenticated = !authError && Boolean(authData.user);
 const projectsHref = `${getRelativeLocaleUrl(lang)}#projects`;
 const title = lang === 'es' ? project.title_es : project.title_en;
 const summary = lang === 'es' ? project.summary_es : project.summary_en;
@@ -32,9 +39,9 @@ const descriptionBlocks = description.split(/\n{2,}/).filter(Boolean).map((text)
 });
 ---
 
-<BaseLayout lang={lang} title={`${title} — Portfolio`} description={summary}>
+<BaseLayout lang={lang} title={`${title} — Portfolio`} description={summary} adminAuthenticated={adminAuthenticated}>
 	<article class="project-detail section-wrap">
-		<a class="back-link" href={projectsHref}>← {t('backToProjects')}</a>
+		<a class="button button-secondary" href={projectsHref}><ArrowLeft class="inline-icon" size={16} aria-hidden="true" /> {t('backToProjects')}</a>
 		<header class="detail-header reveal-on-scroll">
 			<p class="eyebrow">{lang === 'es' ? 'Caso de estudio' : 'Case study'} <span class="heading-count">/ {String(project.display_order).padStart(2, '0')}</span></p>
 			<h1>{title}<span class="hero-period">.</span></h1>
@@ -52,7 +59,7 @@ const descriptionBlocks = description.split(/\n{2,}/).filter(Boolean).map((text)
 						data-video-poster={project.cover_image_url || undefined}
 						data-video-title={title}
 					>
-						{t('liveDemo')} <span aria-hidden="true">▶</span>
+						{t('liveDemo')} <Play class="inline-icon" size={14} aria-hidden="true" />
 					</button>
 				)}
 			</div>
@@ -91,7 +98,7 @@ const descriptionBlocks = description.split(/\n{2,}/).filter(Boolean).map((text)
 								data-carousel-prev
 								aria-label={t('projectCarouselPrevious')}
 							>
-								←
+								<ArrowLeft class="inline-icon" size={20} aria-hidden="true" />
 							</button>
 							<button
 								class="carousel-button detail-carousel-arrow detail-carousel-next"
@@ -99,7 +106,7 @@ const descriptionBlocks = description.split(/\n{2,}/).filter(Boolean).map((text)
 								data-carousel-next
 								aria-label={t('projectCarouselNext')}
 							>
-								→
+								<ArrowRight class="inline-icon" size={20} aria-hidden="true" />
 							</button>
 						</>
 					)}
@@ -133,24 +140,24 @@ const descriptionBlocks = description.split(/\n{2,}/).filter(Boolean).map((text)
 			</div>
 			{(showLiveUrl || showRepoUrl || showPdfUrl) && (
 				<aside class="detail-actions" aria-label={lang === 'es' ? 'Enlaces del proyecto' : 'Project links'}>
-					{showLiveUrl && project.live_url && <a class="button button-secondary" href={project.live_url} target="_blank" rel="noopener noreferrer">{t('goToSite')} <span aria-hidden="true">↗</span></a>}
-					{showRepoUrl && project.repo_url && <a class="button button-secondary" href={project.repo_url} target="_blank" rel="noopener noreferrer">{t('sourceCode')} <span aria-hidden="true">↗</span></a>}
-					{showPdfUrl && project.pdf_url && <a class="button button-secondary" href={project.pdf_url} target="_blank" rel="noopener noreferrer">{t('downloadCaseStudy')} <span aria-hidden="true">↗</span></a>}
+					{showLiveUrl && project.live_url && <a class="button button-secondary" href={project.live_url} target="_blank" rel="noopener noreferrer">{t('goToSite')} <ArrowUpRight class="inline-icon" size={14} aria-hidden="true" /></a>}
+					{showRepoUrl && project.repo_url && <a class="button button-secondary" href={project.repo_url} target="_blank" rel="noopener noreferrer">{t('sourceCode')} <ArrowUpRight class="inline-icon" size={14} aria-hidden="true" /></a>}
+					{showPdfUrl && project.pdf_url && <a class="button button-secondary" href={project.pdf_url} target="_blank" rel="noopener noreferrer">{t('downloadCaseStudy')} <ArrowUpRight class="inline-icon" size={14} aria-hidden="true" /></a>}
 				</aside>
 			)}
 		</div>
 		<nav class="detail-footer-nav" aria-label={lang === 'es' ? 'Navegación de proyectos' : 'Project navigation'}>
-			<a class="back-link" href={projectsHref}>← {t('backToProjects')}</a>
+			<a class="button button-secondary" href={projectsHref}><ArrowLeft class="inline-icon" size={16} aria-hidden="true" /> {t('backToProjects')}</a>
 			{(previousProject || nextProject) && (
 				<div class="detail-footer-links">
 					{previousProject && previousHref && (
-						<a class="back-link" href={previousHref} title={lang === 'es' ? previousProject.title_es : previousProject.title_en}>
-							← {t('previousProject')}
+						<a class="button button-secondary" href={previousHref} title={lang === 'es' ? previousProject.title_es : previousProject.title_en}>
+							<ArrowLeft class="inline-icon" size={16} aria-hidden="true" /> {t('previousProject')}
 						</a>
 					)}
 					{nextProject && nextHref && (
-						<a class="back-link" href={nextHref} title={lang === 'es' ? nextProject.title_es : nextProject.title_en}>
-							{t('nextProject')} →
+						<a class="button button-secondary" href={nextHref} title={lang === 'es' ? nextProject.title_es : nextProject.title_en}>
+							{t('nextProject')} <ArrowRight class="inline-icon" size={16} aria-hidden="true" />
 						</a>
 					)}
 				</div>

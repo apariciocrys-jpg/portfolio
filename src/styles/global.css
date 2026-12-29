@@ -14,7 +14,7 @@
 	--line: rgb(0 129 167 / 20%);
 	--accent: var(--cerulean);
 	--accent-soft: var(--soft-apricot);
-	--card: #fffefa;
+	--card: var(--paper);
 	--shadow-soft: 0 8px 24px rgb(18 64 74 / 8%);
 	--shadow-raised: 0 16px 36px rgb(18 64 74 / 15%);
 	--max-width: 1240px;
@@ -37,11 +37,11 @@
 	--line: rgb(0 175 185 / 28%);
 	--accent: #00afb9;
 	--accent-soft: #314b48;
-	--card: #173037;
+	--card: var(--paper);
 	--shadow-soft: 0 8px 24px rgb(0 0 0 / 18%);
 	--shadow-raised: 0 18px 40px rgb(0 0 0 / 30%);
 	--lava-top: #0b5d69;
-	--lava-bottom: #3a7c53;
+	--lava-bottom: rgba(250, 162, 79, 0.685);
 }
 
 * {
@@ -235,7 +235,7 @@ input {
 	display: flex;
 	align-items: center;
 	gap: clamp(16px, 2.7vw, 36px);
-	font-size: 12px;
+	font-size: 14px;
 }
 
 .site-header-controls {
@@ -278,6 +278,7 @@ input {
 .language-link {
 	display: inline-flex;
 	align-items: center;
+	gap: 6px;
 	padding: 0 0 0 clamp(12px, 2vw, 24px);
 	border: 0;
 	border-left: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
@@ -287,6 +288,10 @@ input {
 	cursor: pointer;
 	font: inherit;
 	font-weight: 600;
+}
+
+.language-link-label-short {
+	display: none;
 }
 
 .theme-checkbox {
@@ -321,9 +326,29 @@ input {
 }
 
 .theme-icon {
-	color: var(--accent);
-	font-size: 16px;
-	line-height: 1;
+	color: var(--ink);
+	width: 16px;
+	height: 16px;
+	flex: 0 0 auto;
+}
+
+.theme-icon-sun {
+	display: none;
+}
+
+:root[data-theme="dark"] .theme-icon-moon {
+	display: none;
+}
+
+:root[data-theme="dark"] .theme-icon-sun {
+	display: block;
+}
+
+.inline-icon {
+	display: inline-block;
+	vertical-align: -0.15em;
+	flex: 0 0 auto;
+	color: var(--ink);
 }
 
 .theme-label-dark {
@@ -357,7 +382,8 @@ input {
 
 .section-wrap {
 	width: min(calc(100% - 64px), var(--max-width));
-	margin-inline: auto;
+	margin-inline: 15%;
+	justify-self: center;
 }
 
 .hero {
@@ -379,8 +405,8 @@ input {
 .eyebrow {
 	margin: 0 0 22px;
 	color: var(--muted);
-	font-size: 10px;
-	font-weight: 600;
+	font-size: 12px;
+	font-weight: 500;
 	letter-spacing: 0.15em;
 	line-height: 1.4;
 	text-transform: uppercase;
@@ -421,7 +447,7 @@ input {
 	max-width: 480px;
 	margin: 12px 0 0;
 	color: var(--muted);
-	font-size: 14px;
+	font-size: 15px;
 	line-height: 1.85;
 }
 
@@ -441,7 +467,7 @@ input {
 	border: 1px solid var(--line);
 	border-radius: 12px;
 	box-shadow: var(--shadow-soft);
-	font-size: 11px;
+	font-size: 12px;
 	font-weight: 600;
 	transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease, color 180ms ease, border-color 180ms ease;
 }
@@ -463,6 +489,10 @@ input {
 	color: #fff;
 }
 
+.button-secondary {
+	background: var(--paper);
+}
+
 .button-secondary:hover {
 	border-color: var(--ink);
 }
@@ -476,7 +506,6 @@ input {
 	place-items: center;
 	margin-right: 5%;
 	border-radius: 50%;
-	background: radial-gradient(circle at 50% 50%, var(--soft-apricot) 0, var(--surface) 44%, transparent 70%);
 }
 
 .orbit {
@@ -536,9 +565,10 @@ input {
 	position: absolute;
 	margin: 0;
 	color: var(--muted);
-	font-size: 9px;
+	font-size: 12px;
 	letter-spacing: 0.13em;
 	text-transform: uppercase;
+	font-weight: 600;
 }
 
 .hero-aside-note {
@@ -647,7 +677,8 @@ input {
 	max-width: 245px;
 	margin: 0 0 5px;
 	color: var(--muted);
-	font-size: 12px;
+	font-size: 13px;
+	font-weight: 500;
 }
 
 .carousel-controls {
@@ -828,7 +859,7 @@ input {
 	max-width: 490px;
 	margin: 8px 0 13px;
 	color: var(--muted);
-	font-size: 12px;
+	font-size: 13px;
 	line-height: 1.75;
 	display: -webkit-box;
 	overflow: hidden;
@@ -850,9 +881,10 @@ input {
 	border: 1px solid var(--line);
 	border-radius: 20px;
 	color: var(--muted);
-	font-size: 9px;
+	font-size: 12px;
 	font-family: "Fira Code", monospace;
-	line-height: 1.4;
+	line-height: 1.5;
+	background: color-mix(in srgb, var(--accent-soft) 45%, transparent);
 }
 
 .project-links {
@@ -969,7 +1001,7 @@ input {
 
 .certification-content h3 {
 	margin: 0;
-	font-size: 15px;
+	font-size: 16px;
 	font-weight: 500;
 	line-height: 1.4;
 	display: -webkit-box;
@@ -981,7 +1013,8 @@ input {
 .certification-content p {
 	margin: 8px 0 0;
 	color: var(--muted);
-	font-size: 12px;
+	font-size: 13px;
+	font-weight: 400;
 	display: -webkit-box;
 	overflow: hidden;
 	-webkit-box-orient: vertical;
@@ -991,7 +1024,7 @@ input {
 .certification-date,
 .credential-id {
 	font-family: "Fira Code", monospace;
-	font-size: 10px !important;
+	font-size: 11px !important;
 }
 
 .certification-links {
@@ -1022,7 +1055,7 @@ input {
 	max-width: 520px;
 	margin: 22px 0;
 	color: var(--muted);
-	font-size: 14px;
+	font-size: 16px;
 	line-height: 1.9;
 }
 
@@ -1058,7 +1091,7 @@ input {
 .contact-content > p:not(.eyebrow) {
 	margin: 14px 0 18px;
 	color: var(--muted);
-	font-size: 13px;
+	font-size: 16px;
 }
 
 .contact-email {
@@ -1097,7 +1130,7 @@ input {
 	background: var(--lava-bottom);
 	border-top: 0;
 	color: color-mix(in srgb, var(--ink) 82%, var(--lava-bottom));
-	font-size: 10px;
+	font-size: 14px;
 	transition: color 180ms ease, background-color 180ms ease;
 }
 
@@ -1122,6 +1155,11 @@ input {
 
 .project-detail {
 	padding-block: 45px 100px;
+	padding-left: 20px;
+	padding-right:20px;
+  	backdrop-filter: blur(12px);
+  	-webkit-backdrop-filter: blur(12px); /* Safari support */
+  	border-radius: 16px;
 }
 
 .detail-prose code,
@@ -1582,6 +1620,14 @@ input {
 		border-left: 0;
 	}
 
+	.language-link-label-full {
+		display: none;
+	}
+
+	.language-link-label-short {
+		display: inline;
+	}
+
 	.theme-label-light,
 	.theme-label-dark {
 		position: absolute;
@@ -1639,8 +1685,7 @@ input {
 		flex-direction: column;
 		gap: 4px;
 		padding: 22px 18px;
-		border-inline-start: 1px solid var(--line);
-		background: var(--card);
+		background: linear-gradient(to bottom, var(--lava-top) 0%, var(--lava-top) 40%, transparent 100%);
 		box-shadow: var(--shadow-raised);
 		overflow-y: auto;
 		animation: mobile-nav-enter 180ms ease-out both;
@@ -1703,6 +1748,7 @@ input {
 
 	.contact-section {
 		min-height: 310px;
+		margin-bottom: 50px;
 	}
 
 	.contact-number {
@@ -1762,7 +1808,8 @@ input {
 	}
 
 	.theme-icon {
-		font-size: 14px;
+		width: 14px;
+		height: 14px;
 	}
 
 	.hero {
@@ -1934,7 +1981,7 @@ input {
 	}
 
 	.site-header-controls {
-		gap: 6px;
+		gap: 7px;
 	}
 
 	.language-link {
