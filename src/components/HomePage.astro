@@ -1,5 +1,4 @@
 ---
-import { isAuthSessionMissingError } from '@supabase/supabase-js';
 import BaseLayout from './BaseLayout.astro';
 import ProjectCard from './ProjectCard.astro';
 import { useTranslations, type Locale } from '../i18n/ui';
@@ -7,27 +6,23 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from '@lucide/astro';
 
 interface Props {
 	lang: Locale;
+	adminAuthenticated: boolean;
 }
 
-const { lang } = Astro.props;
+const { lang, adminAuthenticated } = Astro.props;
 const t = useTranslations(lang);
 const supabase = Astro.locals.supabase;
-const [{ data: authData, error: authError }, profileResult, projectsResult, certificationsResult] = await Promise.all([
-	supabase.auth.getUser(),
+const [profileResult, projectsResult, certificationsResult] = await Promise.all([
 	supabase.from('profile').select('*').eq('id', 1).maybeSingle(),
 	supabase.from('projects').select('*').eq('is_visible', true).order('display_order', { ascending: true }).order('created_at', { ascending: true }),
 	supabase.from('certifications').select('*').eq('is_visible', true).order('display_order', { ascending: true }),
 ]);
 
-if (authError && !isAuthSessionMissingError(authError)) {
-	throw new Error(`Could not verify admin session: ${authError.message}`);
-}
 if (profileResult.error) throw new Error(`Could not load profile: ${profileResult.error.message}`);
 if (projectsResult.error) throw new Error(`Could not load projects: ${projectsResult.error.message}`);
 if (certificationsResult.error) throw new Error(`Could not load certifications: ${certificationsResult.error.message}`);
 if (!profileResult.data) throw new Error('No profile record exists. Run supabase/schema.sql to seed the portfolio.');
 
-const adminAuthenticated = !authError && Boolean(authData.user);
 const profile = profileResult.data;
 const projects = projectsResult.data;
 const certifications = certificationsResult.data;

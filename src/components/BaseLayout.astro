@@ -21,6 +21,7 @@ const routePath = Astro.url.pathname
 	.replace(/^\/|\/$/g, '');
 const languageHref = getRelativeLocaleUrl(otherLocale, routePath);
 const homeHref = getRelativeLocaleUrl(lang);
+const showAdminSessionToast = Astro.url.searchParams.get('toast') === 'admin-session';
 ---
 
 <!doctype html>
@@ -118,6 +119,12 @@ const homeHref = getRelativeLocaleUrl(lang);
 			<main id="main-content">
 				<slot />
 			</main>
+			{showAdminSessionToast && (
+				<div class="site-toast site-toast-error" role="alert" data-site-toast>
+					<p>{lang === 'es' ? 'La sesión de administrador ya no es válida. Inicia sesión de nuevo.' : 'Your admin session is no longer valid. Please sign in again.'}</p>
+					<button type="button" data-dismiss-site-toast aria-label={lang === 'es' ? 'Cerrar notificación' : 'Dismiss notification'}>×</button>
+				</div>
+			)}
 			<dialog class="demo-dialog" data-demo-dialog aria-labelledby="demo-dialog-title">
 				<div class="demo-dialog-content">
 					<div class="demo-dialog-heading">
@@ -146,6 +153,15 @@ const homeHref = getRelativeLocaleUrl(lang);
 		</div>
 		<script is:inline>
 			const root = document.documentElement;
+			const siteToast = document.querySelector('[data-site-toast]');
+			if (siteToast) {
+				const url = new URL(window.location.href);
+				url.searchParams.delete('toast');
+				window.history.replaceState(window.history.state, '', url);
+				const dismissToast = () => siteToast.remove();
+				document.querySelector('[data-dismiss-site-toast]')?.addEventListener('click', dismissToast);
+				window.setTimeout(dismissToast, 8000);
+			}
 			const themeToggle = document.getElementById('theme-toggle');
 			const activeLocale = root.lang;
 

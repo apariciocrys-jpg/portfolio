@@ -100,6 +100,39 @@ input {
 	z-index: 1;
 }
 
+.site-toast {
+	position: fixed;
+	right: clamp(16px, 3vw, 32px);
+	bottom: clamp(16px, 3vw, 32px);
+	z-index: 1000;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	width: min(420px, calc(100vw - 32px));
+	padding: 14px;
+	border-inline-start: 4px solid #c64040;
+	border-radius: 12px;
+	background: var(--card);
+	color: var(--ink);
+	box-shadow: var(--shadow-raised);
+}
+
+.site-toast p {
+	flex: 1;
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.site-toast button {
+	border: 0;
+	background: transparent;
+	color: var(--muted);
+	cursor: pointer;
+	font-size: 22px;
+	line-height: 1;
+}
+
 .bgx-lava-lamp {
 	position: fixed;
 	inset: var(--site-header-height) 0 var(--site-footer-height);

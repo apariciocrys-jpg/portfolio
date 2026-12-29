@@ -1,7 +1,20 @@
 ---
 export const prerender = false;
 
+import { isAuthSessionMissingError } from '@supabase/supabase-js';
 import HomePage from '../components/HomePage.astro';
+
+const supabase = Astro.locals.supabase;
+const { data: authData, error: authError } = await supabase.auth.getUser();
+
+if (authError && !isAuthSessionMissingError(authError)) {
+	if (authError.message === 'User from sub claim in JWT does not exist') {
+		const { error: signOutError } = await supabase.auth.signOut({ scope: 'local' });
+		if (signOutError) throw new Error(`Could not clear invalid admin session: ${signOutError.message}`);
+		return Astro.redirect('/?toast=admin-session');
+	}
+	throw new Error(`Could not verify admin session: ${authError.message}`);
+}
 ---
 
-<HomePage lang="en" />
+<HomePage lang="en" adminAuthenticated={!authError && Boolean(authData.user)} />
