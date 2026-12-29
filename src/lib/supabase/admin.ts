@@ -1,6 +1,7 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { isAuthSessionMissingError } from '@supabase/supabase-js';
 import type { Database } from './database.types';
+import { isInvalidAuthSessionError } from './session';
 
 type AdminSessionResult =
 	| { authenticated: true; user: User }
@@ -12,6 +13,19 @@ export async function requireAdminSession(
 	const { data, error } = await supabase.auth.getUser();
 
 	if (error && !isAuthSessionMissingError(error)) {
+		if (isInvalidAuthSessionError(error)) {
+			const { error: signOutError } = await supabase.auth.signOut({ scope: 'local' });
+			if (signOutError) {
+				return {
+					authenticated: false,
+					response: Response.json({ error: 'Could not clear the invalid session.' }, { status: 500 }),
+				};
+			}
+			return {
+				authenticated: false,
+				response: Response.json({ error: 'Authentication required.' }, { status: 401 }),
+			};
+		}
 		return {
 			authenticated: false,
 			response: Response.json({ error: 'Could not verify the current session.' }, { status: 500 }),

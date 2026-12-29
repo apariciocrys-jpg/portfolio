@@ -1,7 +1,6 @@
 ---
 export const prerender = false;
 
-import { isAuthSessionMissingError } from '@supabase/supabase-js';
 import '../../styles/global.css';
 import '../../styles/admin.css';
 import ProfileEditor from '../../components/admin/ProfileEditor.astro';
@@ -10,14 +9,14 @@ import CertificationEditor from '../../components/admin/CertificationEditor.astr
 import type { CertificationRow, ProfileRow, ProjectRow } from '../../lib/supabase/database.types';
 import { useTranslations } from '../../i18n/ui';
 import { CircleAlert, CircleCheck, CircleX, Languages, Moon, Sun, X } from '@lucide/astro';
+import { readAdminSession } from '../../lib/supabase/session';
 
 const supabase = Astro.locals.supabase;
-const { data: authData, error: authError } = await supabase.auth.getUser();
-if (authError && !isAuthSessionMissingError(authError)) {
-	throw new Error(`Could not verify admin session: ${authError.message}`);
-}
+const session = await readAdminSession(supabase);
+if (session.kind === 'error') throw new Error(`Could not verify admin session: ${session.message}`);
+if (session.kind === 'invalid') return Astro.redirect('/?toast=admin-session');
 
-const user = authError ? null : authData.user;
+const user = session.kind === 'authenticated' ? session.user : null;
 let profile: ProfileRow | null = null;
 let projects: ProjectRow[] = [];
 let certifications: CertificationRow[] = [];
